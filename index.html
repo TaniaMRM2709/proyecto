@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Registro de Deméritos - Control de Acceso</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+    body { background: linear-gradient(135deg, #e0e7f0 0%, #f0f4f8 100%); min-height: 100vh; padding: 20px; display: flex; justify-content: center; align-items: center; }
+    .container { max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    /* LOGIN */
+    #loginScreen {
+      background: white; border-radius: 24px; padding: 48px 36px 40px; max-width: 400px; margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.10); text-align: center;
+    }
+    #loginScreen .logo { font-size: 2.8rem; margin-bottom: 8px; }
+    #loginScreen h1 { color: #1e293b; font-size: 1.7rem; font-weight: 700; margin-bottom: 6px; }
+    #loginScreen .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 28px; }
+    #loginScreen .form-group { margin-bottom: 20px; text-align: left; position: relative; }
+    #loginScreen label { display: block; font-weight: 500; font-size: 0.8rem; color: #334155; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    #loginScreen input { width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 0.95rem; transition: 0.2s; background: #fafcff; color: #0f172a; }
+    #loginScreen input:focus { outline: none; border-color: #2a5298; box-shadow: 0 0 0 3px rgba(42,82,152,0.15); background: white; }
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 48px; }
+    .toggle-password { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: transparent; border: none; font-size: 1.3rem; cursor: pointer; padding: 4px; color: #94a3b8; line-height: 1; }
+    .toggle-password:hover { color: #2a5298; }
+    #loginScreen .login-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.2s; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(42,82,152,0.25); }
+    #loginScreen .login-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(42,82,152,0.35); }
+    #loginError { color: #b91c1c; font-size: 0.85rem; margin-top: 16px; display: none; }
+    #loginScreen .footer-notes { margin-top: 24px; padding-top: 16px; border-top: 1px solid #eef2f6; font-size: 0.75rem; color: #94a3b8; }
+    #loginScreen .footer-notes code { background: #f1f5f9; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; color: #1e293b; }
+
+    /* APP */
+    #appScreen { display: none; }
+    .app-header {
+      display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 40px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 10px;
+    }
+    .app-header .user-info { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .app-header .user-info .role-badge { background: #2a5298; color: white; padding: 4px 14px; border-radius: 30px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .app-header .logout-btn { background: #e2e8f0; color: #1e293b; border: none; padding: 8px 18px; border-radius: 40px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .app-header .logout-btn:hover { background: #cbd5e1; transform: scale(0.97); }
+
+    .header {
+      background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 1.2rem 1.5rem; border-radius: 28px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .header h1 { font-size:1.8rem; font-weight:600; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .header p { opacity:0.9; margin-top:6px; font-size:0.9rem; }
+    .badge-consecuencias { background: #e8edf4; color: #1e3c72; padding: 6px 14px; border-radius: 40px; font-size: 0.8rem; font-weight: bold; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
+
+    .top-forms { display:flex; flex-wrap:wrap; gap:20px; background:white; padding:16px 20px; border-radius:28px; margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,0.05); align-items:flex-end; }
+    .register-group { flex:3; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .register-group .form-group { margin-bottom:0; flex:1; min-width:110px; }
+    .register-group .form-group label { font-size:0.7rem; margin-bottom:2px; display:block; color:#2c3e50; }
+    .register-group .form-group input, .register-group .form-group select { padding:8px 12px; font-size:0.85rem; border-radius:14px; border:1px solid #cbd5e1; width:100%; background:#fefefe; }
+    .register-group .form-group input:focus, .register-group .form-group select:focus { outline:none; border-color:#2a5298; box-shadow:0 0 0 3px rgba(42,82,152,0.2); }
+    .register-group button { padding:8px 16px; font-size:0.85rem; white-space:nowrap; margin-top:6px; }
+    .register-group input:disabled { background: #f1f5f9; color: #475569; cursor: not-allowed; opacity: 0.8; }
+    .search-group { flex:1.5; display:flex; gap:8px; align-items:center; min-width:200px; }
+    .search-group .form-group { flex:1; margin-bottom:0; }
+    .search-group .form-group label { font-size:0.7rem; margin-bottom:2px; display:block; color:#2c3e50; }
+    .search-group .form-group input { padding:8px 12px; font-size:0.85rem; border-radius:14px; border:1px solid #cbd5e1; width:100%; }
+    .search-group button { padding:8px 16px; font-size:0.85rem; white-space:nowrap; margin-top:6px; }
+
+    .example-nies { background:#f1f5f9; padding:8px 14px; border-radius:30px; font-size:0.8rem; margin-bottom:16px; display:inline-block; }
+    .example-nies strong { color:#1e3c72; }
+
+    .dashboard { display: flex; flex-wrap: wrap; gap: 24px; }
+    .panel { background: white; border-radius: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); padding: 1.4rem 1.6rem; }
+    .panel-left { flex: 0 0 calc(45% - 12px); min-width: 280px; }
+    .panel-right { flex: 0 0 calc(55% - 12px); min-width: 380px; }
+    .panel-full { flex: 1 1 100%; margin-top: 8px; }
+
+    h2 { font-size:1.45rem; font-weight:600; border-left:5px solid #2a5298; padding-left:14px; margin-bottom:1.2rem; color:#1e2a3e; }
+    h3 { font-size:1.2rem; font-weight:600; margin:1rem 0 0.8rem 0; color:#1f3a5f; }
+    .form-group { margin-bottom:1rem; }
+    label { font-weight:500; display:block; margin-bottom:6px; color:#2c3e50; font-size:0.85rem; }
+    input, select, textarea { width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:18px; font-size:0.9rem; transition:0.2s; background:#fefefe; }
+    input:focus, select:focus { outline:none; border-color:#2a5298; box-shadow:0 0 0 3px rgba(42,82,152,0.2); }
+
+    button { background:#2a5298; color:white; border:none; padding:10px 18px; border-radius:40px; font-weight:600; cursor:pointer; transition:0.2s; font-size:0.85rem; display:inline-flex; align-items:center; gap:8px; }
+    button:hover { background:#1e3a6b; transform:scale(0.97); }
+    button.secondary { background:#e2e8f0; color:#1e293b; }
+    button.secondary:hover { background:#cbd5e1; }
+    button.danger { background:#b91c1c; }
+    button.danger:hover { background:#991b1b; }
+    button.success { background:#2b6e3c; }
+    button.success:hover { background:#1f5430; }
+    button:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+    .code-list { max-height: 500px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 24px; background: #fafcff; }
+    .code-item { border-bottom: 1px solid #eef2f6; }
+    .code-item:last-child { border-bottom: none; }
+    .code-header { padding: 12px 16px; background: #f8fafc; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; font-weight: 600; color: #1e293b; font-size: 0.95rem; }
+    .code-header:hover { background: #e9edf2; }
+    .code-header .badge-count { background: #2a5298; color: white; padding: 2px 12px; border-radius: 30px; font-size: 0.7rem; font-weight: 600; }
+    .code-header .arrow { transition: 0.3s; font-size: 0.8rem; color: #94a3b8; }
+    .code-header .arrow.open { transform: rotate(180deg); }
+    .code-students { display: none; background: white; padding: 4px 0; }
+    .code-students.open { display: block; }
+    .code-students .student-card { padding: 8px 16px 8px 28px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: 0.1s; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+    .code-students .student-card:last-child { border-bottom: none; }
+    .code-students .student-card.selected { background: #e6f0ff; border-left: 4px solid #2a5298; }
+    .code-students .student-card:hover { background: #f1f5f9; }
+    .code-students .student-card .info { display: flex; flex-direction: column; gap: 2px; }
+    .code-students .student-card .info .name { font-weight: 600; font-size: 0.85rem; }
+    .code-students .student-card .info .detail { font-size: 0.7rem; color: #475569; }
+    .code-students .student-card .pts { background: #f97316; color: white; border-radius: 30px; padding: 2px 10px; font-weight: bold; font-size: 0.75rem; }
+
+    .transaction-table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+    .transaction-table th, .transaction-table td { padding:10px 6px; text-align:left; border-bottom:1px solid #e2e8f0; }
+    .transaction-table th { background:#f1f5f9; font-weight:600; }
+    .badge-demerit { background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:30px; font-weight:bold; }
+    .badge-redemption { background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:30px; }
+    .delete-trx { background:none; border:none; font-size:1.2rem; cursor:pointer; color:#9ca3af; }
+    .delete-trx:hover { color:#b91c1c; }
+    .alert { background:#fef9e3; border-left:5px solid #fbbf24; padding:8px 12px; border-radius:16px; margin:12px 0; }
+
+    .toast-notification {
+      position: fixed; bottom: 30px; right: 30px; background: #f8fafc; color: #1e293b; padding: 18px 24px; border-radius: 16px; font-weight: 500; font-size: 0.95rem; box-shadow: 0 8px 32px rgba(0,0,0,0.15); z-index: 1000; border-left: 6px solid #2a5298; max-width: 420px; animation: slideIn 0.4s ease-out forwards; pointer-events: none;
+    }
+    .toast-notification .toast-title { font-weight: 700; color: #1e3c72; font-size: 1rem; margin-bottom: 4px; }
+    .toast-notification .toast-detail { color: #334155; font-size: 0.9rem; line-height: 1.4; }
+    .toast-notification .toast-consequence { background: #e6f0ff; padding: 4px 12px; border-radius: 30px; display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; color: #1e3c72; }
+    @keyframes slideIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+
+    footer { margin-top:32px; text-align:center; font-size:0.75rem; color:#5b6e8c; }
+    hr { margin:16px 0; }
+    .flex-btns { display:flex; gap:12px; flex-wrap:wrap; }
+    .code-badge { background:#2a5298; color:white; padding:0 12px; border-radius:30px; font-weight:bold; font-size:0.8rem; display:inline-block; }
+    .search-result-box { background:#e6f0ff; border-radius:20px; padding:12px 16px; margin-top:8px; display:none; border:1px solid #2a5298; }
+    .search-result-box.show { display:block; }
+    .search-result-box .info-line { display:flex; flex-wrap:wrap; gap:12px; font-size:0.9rem; }
+    .search-result-box .info-line strong { min-width:100px; }
+
+    .hidden-for-teacher { display: none; }
+    .filter-buttons { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items:center; }
+    .filter-buttons button { padding: 6px 16px; border-radius: 30px; font-size: 0.8rem; font-weight: 600; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; transition: 0.2s; }
+    .filter-buttons button:hover { background: #e9edf2; }
+    .filter-buttons button.active { background: #2a5298; color: white; border-color: #2a5298; box-shadow: 0 2px 8px rgba(42,82,152,0.3); }
+    .filter-buttons button.active:hover { background: #1e3a6b; }
+    .filter-buttons .filter-indicator { font-size:0.8rem; color:#475569; margin-left:8px; }
+
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: white; border-radius: 28px; padding: 30px; max-width: 900px; width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .modal h2 { border-left: none; padding-left: 0; margin-bottom: 20px; text-align: center; }
+    .modal .close-modal { float: right; background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #94a3b8; padding: 0 8px; }
+    .modal .close-modal:hover { color: #1e293b; }
+    .modal .filter-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
+    .modal .filter-row .form-group { flex: 1; min-width: 130px; margin-bottom: 0; }
+    .modal .filter-row .form-group label { font-size: 0.75rem; text-transform: uppercase; color: #475569; display: block; margin-bottom: 2px; }
+    .modal .filter-row .form-group select, .modal .filter-row .form-group input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 12px; width: 100%; font-size: 0.85rem; }
+    .modal .filter-row button { padding: 8px 18px; background: #2a5298; color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.2s; align-self: flex-end; }
+    .modal .filter-row button:hover { background: #1e3a6b; transform: scale(0.97); }
+    .modal .report-content { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+    .modal .report-content .report-header { margin-bottom: 12px; }
+    .modal .report-content .report-header h3 { margin: 4px 0; font-size: 1rem; color: #1e293b; }
+    .modal .report-content .report-header p { font-size: 0.85rem; color: #475569; }
+    .modal .report-content table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .modal .report-content table th, .modal .report-content table td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .modal .report-content table th { background: #f1f5f9; font-weight: 600; }
+    .modal .print-btn { margin-top: 16px; width: 100%; justify-content: center; }
+    @media print { .modal-overlay { position: static; background: white; } .modal { box-shadow: none; padding: 20px; max-height: none; } .modal .close-modal, .modal .filter-row, .modal .print-btn { display: none; } .modal .report-content { border-top: none; padding-top: 0; } body * { visibility: hidden; } .modal-overlay, .modal, .modal * { visibility: visible; } .modal { position: absolute; top: 0; left: 0; width: 100%; } }
+
+    /* Estilos para modal de códigos */
+    .code-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-height: 400px; overflow-y: auto; }
+    .code-grid button { padding: 10px 18px; background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .code-grid button:hover { background: #2a5298; color: white; border-color: #2a5298; }
+    .code-grid button.active-code { background: #2a5298; color: white; border-color: #2a5298; }
+
+    .consequence-tag { display: inline-block; padding: 2px 12px; border-radius: 30px; font-weight: 600; font-size: 0.75rem; }
+    .consequence-tag.none { background: #e2e8f0; color: #475569; }
+    .consequence-tag.warning { background: #fef9e3; color: #92400e; }
+    .consequence-tag.family { background: #fde68a; color: #78350f; }
+    .consequence-tag.suspension { background: #fca5a5; color: #7f1d1d; }
+    .consequence-tag.director { background: #f87171; color: #7f1d1d; }
+    .consequence-tag.fail { background: #dc2626; color: white; }
+
+    @media (max-width: 768px) {
+      .panel-left, .panel-right { flex: 1 1 100%; min-width: 0; }
+      .top-forms { flex-direction: column; align-items: stretch; }
+      .register-group, .search-group { flex-direction: column; align-items: stretch; }
+      .register-group .form-group { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ===== LOGIN ===== -->
+  <div id="loginScreen">
+    <div class="logo">📋</div>
+    <h1>Bienvenido</h1>
+    <p class="subtitle">Ingresa tus credenciales para acceder al sistema</p>
+    <div class="form-group">
+      <label for="loginUser">Usuario (nombre y apellido)</label>
+      <input type="text" id="loginUser" placeholder="Ej: Jorge Alberto" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="loginPassword">Contraseña</label>
+      <div class="password-wrapper">
+        <input type="password" id="loginPassword" placeholder="••••••••">
+        <button type="button" class="toggle-password" id="togglePassword">👁️</button>
+      </div>
+    </div>
+    <button class="login-btn" id="loginBtn">LOGIN</button>
+    <div id="loginError">❌ Usuario o contraseña incorrectos</div>
+    <div class="footer-notes">
+      <p><strong>Maestros:</strong> <code>maestros2026inti</code> · <strong>Directivos:</strong> <code>directivos2026inti</code></p>
+    </div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="appScreen">
+
+    <div class="app-header">
+      <div class="user-info">
+        <span>👤 <strong id="displayName">Usuario</strong></span>
+        <span class="role-badge" id="displayRole">Maestro</span>
+      </div>
+      <button class="logout-btn" id="logoutBtn">🚪 Cerrar sesión</button>
+    </div>
+
+    <div class="header">
+      <h1>📋 Expediente de Cortesía y Disciplina</h1>
+      <p>Registro de deméritos + redenciones · Escala de consecuencias según acumulación</p>
+      <div style="margin-top:12px;">
+        <span class="badge-consecuencias">⚠️ 3 → Advertencia | 6 → Aviso familia | 10 → Suspensión | +10 → Reunión dirección | 15 → No promovido</span>
+      </div>
+    </div>
+
+    <div class="top-forms">
+      <div class="register-group">
+        <div class="form-group">
+          <label>Apellidos (2)</label>
+          <input type="text" id="lastNameInput" placeholder="González Pérez">
+        </div>
+        <div class="form-group">
+          <label>Nombres (2)</label>
+          <input type="text" id="firstNameInput" placeholder="María José">
+        </div>
+        <div class="form-group">
+          <label>Código de sección</label>
+          <select id="sectionCodeSelect"></select>
+        </div>
+        <div class="form-group" style="min-width:100px;">
+          <label>NIE (7 dígitos)</label>
+          <input type="text" id="nieInput" placeholder="1234567" maxlength="7">
+        </div>
+        <button id="addStudentBtn" class="hidden-for-teacher">➕ Registrar</button>
+      </div>
+      <div class="search-group">
+        <div class="form-group">
+          <label>Buscar por NIE (7 dígitos)</label>
+          <input type="text" id="searchNie" placeholder="Ej: 1000001" maxlength="7">
+        </div>
+        <button id="searchBtn">🔍 Buscar</button>
+      </div>
+    </div>
+
+    <div class="example-nies">
+      🔍 <strong>NIE de ejemplo para buscar:</strong>
+      <span id="exampleNie1">1000001</span>,
+      <span id="exampleNie2">1000002</span>,
+      <span id="exampleNie3">1000003</span>
+    </div>
+
+    <div id="searchResultBox" class="search-result-box">
+      <div class="info-line"><strong>👤 Alumno:</strong> <span id="searchName"></span></div>
+      <div class="info-line"><strong>📚 Código:</strong> <span id="searchCode" class="code-badge"></span></div>
+      <div class="info-line"><strong>🏷️ NIE:</strong> <span id="searchNieDisplay"></span></div>
+      <div class="info-line"><strong>⚖️ Deméritos:</strong> <span id="searchPoints"></span> · <span id="searchConsequence"></span></div>
+    </div>
+
+    <div class="dashboard">
+      <div class="panel panel-left">
+        <h2>📂 Secciones</h2>
+        <div class="code-list" id="codeListContainer"></div>
+        <!-- BOTÓN ELIMINADO -->
+      </div>
+
+      <div class="panel panel-right">
+        <h2>⚙️ Gestionar alumno</h2>
+        <div id="selectedStudentInfo" style="background:#f8fafc; border-radius:20px; padding:12px; margin-bottom:18px;">
+          <span style="font-weight:bold;">👤 Ningún alumno seleccionado</span>
+        </div>
+
+        <div class="form-group">
+          <label>📌 Causa del demérito</label>
+          <select id="demeritCause">
+            <option value="No saludar al entrar o salir del aula.">🚪 No saludar al entrar o salir del aula.</option>
+            <option value="No decir 'por favor' al pedir algo.">🙏 No decir "por favor" al pedir algo.</option>
+            <option value="No decir 'gracias' al recibir un favor, material o atención.">✨ No decir "gracias" al recibir un favor.</option>
+            <option value="Usar un tono grosero o irrespetuoso hacia compañeros, docentes o personal.">🗣️ Tono grosero o irrespetuoso.</option>
+            <option value="Poner apodos o sobrenombres.">🏷️ Poner apodos o sobrenombres.</option>
+            <option value="No seguir las indicaciones generales de los maestros.">📢 No seguir indicaciones generales.</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>📅 Fecha</label>
+          <input type="date" id="demeritDate">
+        </div>
+        <button id="addDemeritBtn" style="width:100%; margin-bottom:16px;">➕ Agregar demérito (+1)</button>
+        <hr>
+        <h3>🔄 Redimir demérito</h3>
+        <div class="form-group">
+          <label>Motivo de redención</label>
+          <input type="text" id="redemptionReason" placeholder="Ej: reflexión escrita, trabajo comunitario">
+        </div>
+        <button id="redeemBtn" class="success" style="width:100%;" disabled>✅ Redimir 1 (-1)</button>
+
+        <div class="director-section hidden-for-teacher">
+          <hr>
+          <div class="flex-btns">
+            <button id="deleteSelectedStudentBtn" class="danger" style="flex:1;" disabled>🗑️ Eliminar alumno</button>
+          </div>
+        </div>
+        <hr>
+        <button id="reportBtn" class="secondary" style="width:100%;">📄 Reportes avanzados</button>
+      </div>
+    </div>
+
+    <div class="panel panel-full">
+      <h2>📜 Expediente completo</h2>
+      <div class="filter-buttons">
+        <button id="filterAllBtn" class="active">🌐 Todos</button>
+        <button id="filterMaleBtn">👨 Hombres</button>
+        <button id="filterFemaleBtn">👩 Mujeres</button>
+        <button id="filterCodeBtn">📂 Código</button>
+        <span class="filter-indicator" id="filterIndicator">Filtro: Todos</span>
+      </div>
+      <div id="transactionHistoryPanel">
+        <p style="color:gray;">Selecciona un alumno para ver su historial detallado. Usa los filtros para ver solo alumnos con deméritos de un género o código específico.</p>
+      </div>
+    </div>
+    <footer>Sistema de registro | Cada infracción suma 1 demérito. Redención resta 1. Consecuencias automáticas según total.</footer>
+  </div>
+</div>
+
+<!-- ===== MODAL DE CÓDIGOS ===== -->
+<div class="modal-overlay" id="codeModal">
+  <div class="modal">
+    <button class="close-modal" id="closeCodeModal">&times;</button>
+    <h2>📂 Seleccionar código de sección</h2>
+    <div class="code-grid" id="codeGrid"></div>
+    <div style="text-align:center; margin-top:16px;">
+      <button id="clearCodeFilter" class="secondary">❌ Limpiar filtro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL DE REPORTES ===== -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <button class="close-modal" id="closeModal">&times;</button>
+    <h2>📄 Reportes avanzados</h2>
+    <div class="filter-row">
+      <div class="form-group">
+        <label>Tipo de reporte</label>
+        <select id="reportType">
+          <option value="student">Por alumno</option>
+          <option value="gender">Por género</option>
+          <option value="cause">Por tipo de demérito</option>
+        </select>
+      </div>
+      <div class="form-group" id="reportStudentGroup" style="display:none;">
+        <label>Alumno</label>
+        <select id="reportStudentSelect"></select>
+      </div>
+      <div class="form-group" id="reportGenderGroup" style="display:none;">
+        <label>Género</label>
+        <select id="reportGenderSelect">
+          <option value="male">Hombres</option>
+          <option value="female">Mujeres</option>
+        </select>
+      </div>
+      <div class="form-group" id="reportCauseGroup" style="display:none;">
+        <label>Tipo de demérito</label>
+        <select id="reportCauseSelect">
+          <option value="No saludar al entrar o salir del aula.">🚪 No saludar</option>
+          <option value="No decir 'por favor' al pedir algo.">🙏 No decir por favor</option>
+          <option value="No decir 'gracias' al recibir un favor, material o atención.">✨ No decir gracias</option>
+          <option value="Usar un tono grosero o irrespetuoso hacia compañeros, docentes o personal.">🗣️ Tono grosero</option>
+          <option value="Poner apodos o sobrenombres.">🏷️ Apodos</option>
+          <option value="No seguir las indicaciones generales de los maestros.">📢 No seguir indicaciones</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Desde</label>
+        <input type="date" id="reportDateFrom">
+      </div>
+      <div class="form-group">
+        <label>Hasta</label>
+        <input type="date" id="reportDateTo">
+      </div>
+      <button id="generateReportBtn">Generar</button>
+    </div>
+    <div class="report-content" id="reportContent">
+      <p style="color:gray; text-align:center;">Selecciona el tipo de reporte, completa los datos y haz clic en "Generar".</p>
+    </div>
+    <button class="print-btn success" id="printReportBtn" style="display:none;">🖨️ Imprimir</button>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  //  LISTA DE NOMBRES COMPLETA (1225 hombres + 350 mujeres)
+  // ============================================================
+  const NOMBRES_HOMBRES = [
+    "Rosales Landaverde, Jorge Alberto",
+    "Martínez Quintanilla, Carlos Eduardo",
+    "Gómez Meléndez, Diego Alejandro",
+    "Flores Henríquez, Mateo Sebastián",
+    "Rodríguez Palacios, Juan Pablo",
+    "Alvarado Benítez, Luis Fernando",
+    "Gutiérrez Mendoza, Ángel Gabriel",
+    "Castaneda Orellana, José Miguel",
+    "Ramírez Vásquez, David Emmanuel",
+    "López Interiano, Santiago André",
+    "González Portillo, Samuel Isaías",
+    "Pérez Lemus, Rodrigo Alexander",
+    "Sánchez Cisneros, Adrián Josué",
+    "Fuentes Zelaya, Cristopher Noel",
+    "Cruz Guardado, Jonathan Alexis",
+    "Meza Valladares, Daniel Omar",
+    "Peña Barahona, Héctor René",
+    "Aguilar Morán, Kevin Antonio",
+    "Rivera Recinos, Christian Omar",
+    "Romero Escalante, Bryan Esteven",
+    "Torres Menjívar, Óscar Danilo",
+    "Díaz Guardado, Walter Enrique",
+    "Espinoza Calderón, Nelson Edgardo",
+    "Castillo Beltrán, Javier Ernesto",
+    "Ortiz Villalobos, César Augusto",
+    "Serrano Renderos, Mario Roberto",
+    "Ramos Munguía, Gerardo Alfonso",
+    "Vásquez Cartagena, Josué David",
+    "Henríquez Pleitez, Isaac Antonio",
+    "Miranda Solórzano, Mauricio José",
+    "Jovel Galdámez, Fabricio Alessandro",
+    "Amaya Marroquín, Alexis Vladimir",
+    "Menjívar Quijada, Franklin Geovanny",
+    "Rivas Huezo, Edgar Alonso",
+    "Ventura Zaldívar, Roberto Carlos",
+    "Portillo Carpio, Julio César",
+    "Orellana Arévalo, Néstor Iván",
+    "Guardado Lainez, Henry Alexander",
+    "Cabrera Monterrosa, Wilfredo José",
+    "Zelaya Coreas, Marvin Antonio",
+    "Quintanilla Lovato, Douglas Omar",
+    "Quijada Granados, Edwin René",
+    "Meléndez Peraza, Ronald Alexis",
+    "Beltrán Alfaro, Erick Giovani",
+    "Alfaro Castellanos, Rubén Darío",
+    "Segovia Molina, Hugo Ernesto",
+    "Molina Guevara, Gustavo Adolfo",
+    "Guevara Ascencio, Alfredo José",
+    "Ascencio Chicas, Jaime Humberto",
+    "Chicas Villalta, Rafael Antonio",
+    "Villalta Pineda, Víctor Manuel",
+    "Pineda Cornejo, Arturo Enrique",
+    "Cornejo Berríos, Francisco Javier",
+    "Berríos Montoya, Rolando Antonio",
+    "Montoya Saravia, Armando José",
+    "Saravia Cáceres, René Mauricio",
+    "Cáceres Trujillo, Eduardo Luis",
+    "Trujillo Menéndez, Leonardo Fabio",
+    "Menéndez Sandoval, Saúl Ernesto",
+    "Sandoval Bonilla, Ricardo Alberto",
+    "Bonilla Merino, Reynaldo Antonio",
+    "Merino Cortez, Álvaro José",
+    "Cortez Rosales, Manuel de Jesús",
+    "Landaverde Gómez, Alan Josué",
+    "Palacios Flores, Ian Alejandro",
+    "Benítez Rodríguez, Thiago Valentín",
+    "Mendoza Alvarado, Bruno Emiliano",
+    "Orellana Gutiérrez, Gael Sebastián",
+    "Vásquez Castaneda, Lucas Matías",
+    "Interiano Ramírez, Enzo Maximiliano",
+    "Portillo López, Liam Nicolás",
+    "Lemus González, Axel Fernando",
+    "Cisneros Pérez, Dylan Mateo",
+    "Zelaya Sánchez, Leonel Antonio",
+    "Guardado Fuentes, Iker Josué",
+    "Valladares Cruz, Aarón David",
+    "Barahona Meza, Alan René",
+    "Morán Peña, Elías Samuel",
+    "Recinos Aguilar, Jeremías Israel",
+    "Escalante Rivera, Mathias Alessandro",
+    "Menjívar Romero, Oliver Santiago",
+    "Guardado Torres, Sergio Andrés",
+    "Calderón Díaz, Claudio Alejandro",
+    "Beltrán Espinoza, Franco Damián",
+    "Villalobos Castillo, Ignacio Javier",
+    "Renderos Ortiz, Gonzalo Tomás",
+    "Munguía Serrano, Bautista Gabriel",
+    "Cartagena Ramos, Santino Rafael",
+    "Pleitez Vásquez, Benicio Daniel",
+    "Solórzano Henríquez, Lorenzo Miguel",
+    "Galdámez Miranda, Vicente Augusto",
+    "Marroquín Jovel, Faustino José",
+    "Quijada Amaya, Justo Pastor",
+    "Huezo Menjívar, Marco Aurelio",
+    "Zaldívar Rivas, León Cortés",
+    "Carpio Ventura, Abelardo Antonio",
+    "Arévalo Portillo, Amílcar Josué",
+    "Lainez Orellana, Orlando Enrique",
+    "Monterrosa Guardado, Arístides Miguel",
+    "Coreas Cabrera, Reinaldo Ernesto",
+    "Lovato Quintanilla, Jorge Andrés",
+    "Granados Quijada, César Armando",
+    "Peraza Meléndez, Carlos Alberto",
+    "Alfaro Beltrán, Luis Miguel",
+    "Castellanos Alfaro, Diego Fernando",
+    "Molina Segovia, Mateo Alejandro",
+    "Guevara Molina, Juan Carlos",
+    "Ascencio Guevara, Ángel David",
+    "Chicas Ascencio, Rodrigo René",
+    "Villalta Chicas, Kevin Josué",
+    "Pineda Villalta, Samuel Enrique",
+    "Cornejo Pineda, Francisco Antonio",
+    "Berríos Cornejo, José Roberto",
+    "Montoya Berríos, Nelson Omar",
+    "Saravia Montoya, Daniel Edgardo",
+    "Cáceres Saravia, Héctor Alonso",
+    "Trujillo Cáceres, Walter Alexis",
+    "Menéndez Trujillo, Bryan Alexander",
+    "Sandoval Menéndez, Mario Ernesto",
+    "Bonilla Sandoval, Rafael Humberto",
+    "Merino Bonilla, Óscar René",
+    "Cortez Merino, Julio Alfredo",
+    "Rosales Cortez, Cristian Omar",
+    "Landaverde Rosales, Edwin Geovanny",
+    "Gómez Landaverde, Hugo Alberto",
+    "Flores Gómez, Sergio Iván",
+    "Rodríguez Flores, Arturo Josué",
+    "Alvarado Rodríguez, Alan Mauricio",
+    "Gutiérrez Alvarado, Ricardo José",
+    "Castaneda Gutiérrez, Wilfredo Antonio",
+    "Ramírez Castaneda, Douglas Alexis",
+    "López Ramírez, Ronald Enrique",
+    "González López, Erick Vladimir",
+    "Pérez González, Gustavo Adolfo",
+    "Sánchez Pérez, Rubén Alexander",
+    "Fuentes Sánchez, Isaac Emmanuel",
+    "Cruz Fuentes, Jonathan André",
+    "Meza Cruz, Mauricio René",
+    "Peña Meza, Roberto Carlos",
+    "Aguilar Peña, Gerardo Antonio",
+    "Rivera Aguilar, Fabrizio Alessandro",
+    "Romero Rivera, Leonardo Miguel",
+    "Torres Romero, Néstor Iván",
+    "Díaz Torres, Josué David",
+    "Espinoza Díaz, Franklin Edgardo",
+    "Castillo Espinoza, Orlando José",
+    "Ortiz Castillo, Jaime Humberto",
+    "Serrano Ortiz, Saúl Ernesto",
+    "Ramos Serrano, Reinaldo Antonio",
+    "Vásquez Ramos, Víctor Manuel",
+    "Henríquez Vásquez, Bruno Alexander",
+    "Miranda Henríquez, Ian Sebastián",
+    "Jovel Miranda, Thiago Benjamín",
+    "Amaya Jovel, Lucas Mateo",
+    "Menjívar Amaya, Enzo Valentín",
+    "Rivas Menjívar, Axel Fernando",
+    "Ventura Rivas, Dylan Gabriel",
+    "Portillo Ventura, Liam Nicolás",
+    "Orellana Portillo, Gael Emiliano",
+    "Guardado Orellana, Oliver Santiago",
+    "Cabrera Guardado, Franco Damián",
+    "Zelaya Cabrera, Ignacio Javier",
+    "Quintanilla Zelaya, Gonzalo Tomás",
+    "Quijada Quintanilla, Bautista Rafael",
+    "Meléndez Quijada, Santino Daniel",
+    "Beltrán Meléndez, Benicio Miguel",
+    "Alfaro Beltrán, Lorenzo Augusto",
+    "Segovia Alfaro, Vicente Faustino",
+    "Molina Segovia, Justo Aurelio",
+    "Guevara Molina, Marco Cortés",
+    "Ascencio Guevara, Abelardo Josué",
+    "Chicas Ascencio, Amílcar Enrique",
+    "Villalta Chicas, Arístides Miguel",
+    "Pineda Villalta, Douglas Omar",
+    "Cornejo Pineda, Edwin René",
+    "Berríos Cornejo, Ronald Alexis",
+    "Montoya Berríos, Erick Giovani",
+    "Saravia Montoya, Rubén Darío",
+    "Cáceres Saravia, Hugo Ernesto",
+    "Trujillo Cáceres, Gustavo Adolfo",
+    "Menéndez Trujillo, Alfredo José",
+    "Sandoval Menéndez, Jaime Humberto",
+    "Bonilla Sandoval, Rafael Antonio",
+    "Merino Bonilla, Víctor Manuel",
+    "Cortez Merino, Arturo Enrique",
+    "Rosales Cortez, Francisco Javier",
+    "Landaverde Rosales, Rolando Antonio",
+    "Gómez Landaverde, Armando José",
+    "Flores Gómez, René Mauricio",
+    "Rodríguez Flores, Eduardo Luis",
+    "Alvarado Rodríguez, Leonardo Fabio",
+    "Gutiérrez Alvarado, Saúl Ernesto",
+    "Castaneda Gutiérrez, Ricardo Alberto",
+    "Ramírez Castaneda, Reynaldo Antonio",
+    "López Ramírez, Álvaro José",
+    "González López, Manuel de Jesús",
+    "Pérez González, Alan Josué",
+    "Sánchez Pérez, Ian Alejandro",
+    "Fuentes Sánchez, Thiago Valentín",
+    "Cruz Fuentes, Bruno Emiliano",
+    "Acuña Palacios, Aarón David",
+    "Aguiñaga Mendoza, Adán Ernesto",
+    "Alarcón Benítez, Alberto José",
+    "Albarrán Gutiérrez, Aldo Mauricio",
+    "Alcantara Castaneda, Alfonso René",
+    "Almaraz Ramírez, Alfredo Isaías",
+    "Altamirano López, Alonso Vladimir",
+    "Anaya González, Álvaro Andrés",
+    "Anguiano Pérez, Amado Cecilio",
+    "Antúnez Sánchez, Amílcar Daniel",
+    "Aranda Fuentes, Andrés Eduardo",
+    "Arciniega Cruz, Ángel Fernando",
+    "Arellano Meza, Aníbal Geovanny",
+    "Armenta Peña, Anselmo Javier",
+    "Arredondo Aguilar, Antonio Manuel",
+    "Arreola Rivera, Apolinar Omar",
+    "Arteaga Romero, Aquiles Roberto",
+    "Atilano Torres, Ariel Sebastián",
+    "Avalos Díaz, Armando Tadeo",
+    "Avilés Espinoza, Artemio Valentín",
+    "Bahena Castillo, Arturo Wilfredo",
+    "Balderas Ortiz, Augusto Xavier",
+    "Barajas Serrano, Aurelio Yoshua",
+    "Bárcenas Ramos, Baltazar Zacarías",
+    "Barragán Vásquez, Bartolomé Abel",
+    "Barrera Henríquez, Benjamín Adolfo",
+    "Barrientos Miranda, Benito Adrián",
+    "Barros Jovel, Benigno Agustín",
+    "Becerra Amaya, Beremundo Alan",
+    "Bedolla Menjívar, Bernardo Alberto",
+    "Bello Rivas, Blas Alejandro",
+    "Benavides Ventura, Bonifacio Alexis",
+    "Bermúdez Portillo, Boris Alfonso",
+    "Bernal Orellana, Braulio Alfredo",
+    "Bravo Guardado, Brandon Alonso",
+    "Bustamante Cabrera, Brayan Amílcar",
+    "Bustos Zelaya, Bruno Antonio",
+    "Caballero Quintanilla, Camilo Aquiles",
+    "Cabral Quijada, Candelario Ariel",
+    "Cabrera Meléndez, Caralampio Aristeo",
+    "Cáceres Beltrán, Carlos Arturo",
+    "Cadena Alfaro, Casimiro Atilio",
+    "Caldera Segovia, Casto Augusto",
+    "Calvillo Molina, Cayetano Aurelio",
+    "Camacho Guevara, Cecilio Baldomero",
+    "Camargo Ascencio, Celedonio Baltazar",
+    "Campos Chicas, Celso Bartolomé",
+    "Canales Villalta, Cenobio Basilio",
+    "Canseco Pineda, Cesareo Benigno",
+    "Cantú Cornejo, Cipriano Benito",
+    "Cárdenas Berríos, Ciriaco Benjamín",
+    "Carmona Montoya, Cirilo Bernardo",
+    "Carranza Saravia, Claudio Blas",
+    "Carrasco Cáceres, Clemente Bonifacio",
+    "Carrillo Trujillo, Cleofas Boris",
+    "Carvajal Menéndez, Clodoveo Braulio",
+    "Casillas Sandoval, Conrado Bruno",
+    "Castañeda Bonilla, Constantino Camilo",
+    "Castellanos Merino, Cornelio Candelario",
+    "Castillo Cortez, Cosme Carlos",
+    "Castro Rosales, Crisanto Casimiro",
+    "Cavazos Landaverde, Crisóforo Casto",
+    "Cazares Gómez, Cristiano Cayetano",
+    "Ceja Flores, Cristino Cecilio",
+    "Centeno Rodríguez, Cristóbal Celedonio",
+    "Cervantes Alvarado, Cruz Celso",
+    "Chacón Gutiérrez, Cuauhtémoc Cenobio",
+    "Chapa Castaneda, Custodio Cesareo",
+    "Chávez Ramírez, Dagoberto Cipriano",
+    "Chavarria López, Damián Ciriaco",
+    "Cisneros González, Dan Cirilo",
+    "Clemente Pérez, Daniel Claudio",
+    "Colunga Sánchez, Danilo Clemente",
+    "Concha Fuentes, Dante Cleofas",
+    "Contreras Cruz, Darío Conrado",
+    "Cordero Meza, Demetrio Constantino",
+    "Córdova Peña, Demóstenes Cornelio",
+    "Corona Aguilar, Denis Cosme",
+    "Coronado Rivera, Desiderio Crisanto",
+    "Corral Romero, Diego Cristino",
+    "Corrales Torres, Dimas Cristóbal",
+    "Correa Díaz, Dionisio Custodio",
+    "Cortéz Espinoza, Donato Dagoberto",
+    "Covarrubias Castillo, Doroteo Damián",
+    "Crespo Ortiz, Douglas Dan",
+    "Cruz Serrano, Duilio Daniel",
+    "Cuellar Ramos, Dylan Danilo",
+    "Dávila Vásquez, Edelmiro Edgar",
+    "Delgado Henríquez, Edgar Edgardo",
+    "Delgadillo Miranda, Edilberto Edmundo",
+    "Del Río Jovel, Edmundo Edward",
+    "De Luna Amaya, Eduardo Efraín",
+    "De la Cruz Menjívar, Efraín Eleazar",
+    "De la O Rivas, Eleazar Eleuterio",
+    "De la Rosa Ventura, Eleuterio Elías",
+    "De la Torre Portillo, Elías Eligio",
+    "Elías Orellana, Eligio Eliseo",
+    "Elizondo Guardado, Eliseo Elmer",
+    "Enríquez Cabrera, Elmer Eloy",
+    "Escalante Zelaya, Eloy Elpidio",
+    "Escamilla Quintanilla, Elpidio Elviro",
+    "Escobar Quijada, Elviro Elvis",
+    "Escobedo Meléndez, Elvis Emanuel",
+    "Esparza Beltrán, Emanuel Emiliano",
+    "Espino Alfaro, Emiliano Emilio",
+    "Espinosa Segovia, Emilio Efrén",
+    "Espinoza Molina, Efrén Enedino",
+    "Esquivel Guevara, Enedino Enrique",
+    "Estévez Ascencio, Enrique Enzo",
+    "Estrada Chicas, Enzo Eulogio",
+    "Fajardo Villalta, Eulogio Eusebio",
+    "Farías Pineda, Eusebio Eustaquio",
+    "Feliciano Cornejo, Eustaquio Eutiquio",
+    "Fernández Berríos, Eutiquio Evaristo",
+    "Fernando Montoya, Evaristo Evelio",
+    "Ferrera Saravia, Evelio Exequiel",
+    "Fierro Cáceres, Exequiel Ezequiel",
+    "Figueroa Trujillo, Ezequiel Fabián",
+    "Flores Menéndez, Fabián Fabricio",
+    "Fonseca Sandoval, Fabricio Fausto",
+    "Fragoso Bonilla, Fausto Federico",
+    "Francisco Merino, Federico Feliciano",
+    "Franco Cortez, Feliciano Felipe",
+    "Fregoso Rosales, Felipe Félix",
+    "Frías Landaverde, Félix Fermín",
+    "Fuentes Gómez, Fermín Fernando",
+    "Gabriel Flores, Fernando Fidel",
+    "Gaona Rodríguez, Fidel Flavio",
+    "Garay Alvarado, Flavio Florencio",
+    "Garcés Gutiérrez, Florencio Florentino",
+    "García Castaneda, Florentino Fortino",
+    "Garduño Ramírez, Fortino Francisco",
+    "Garibay López, Francisco Franco",
+    "Garrido González, Franco Froilán",
+    "Garza Pérez, Froilán Gabriel",
+    "Gaytán Sánchez, Gabriel Gael",
+    "Gil Fuentes, Gael Galo",
+    "Girón Cruz, Galo Gaspar",
+    "Godínez Meza, Gaspar Gastón",
+    "Godoy Peña, Gastón Gaudencio",
+    "Goldámez Aguilar, Gaudencio Gelasio",
+    "Gómez Rivera, Gelasio Genero",
+    "Gonzalo Romero, Genero Genaro",
+    "González Torres, Genaro Gerardo",
+    "Gracia Díaz, Gerardo Germán",
+    "Granados Espinoza, Germán Gerónimo",
+    "Guardado Castillo, Gerónimo Gervasio",
+    "Gualdo Ortiz, Gervasio Gilberto",
+    "Guerra Serrano, Gilberto Giraldo",
+    "Guerrero Ramos, Giraldo Gonzalo",
+    "Guevara Vásquez, Gonzalo Graciliano",
+    "Guillén Henríquez, Graciliano Gregorio",
+    "Gaona Miranda, Gregorio Gualberto",
+    "Galarza Jovel, Gualberto Guadalupe",
+    "Galván Amaya, Guadalupe Gualterio",
+    "Gallegos Menjívar, Gualterio Gustavo",
+    "Galindo Rivas, Gustavo Gutierre",
+    "Gámez Ventura, Gutierre Guzmán",
+    "Gaona Portillo, Guzmán Haroldo",
+    "Garibay Orellana, Haroldo Heberto",
+    "Garzón Guardado, Heberto Héctor",
+    "Gasca Cabrera, Héctor Heliodoro",
+    "Gatica Zelaya, Heliodoro Heraclio",
+    "Gaxiola Quintanilla, Heraclio Heriberto",
+    "Gil Quijada, Heriberto Hermenegildo",
+    "Giraldo Meléndez, Hermenegildo Herminio",
+    "Gobea Beltrán, Herminio Hermógenes",
+    "Godoy Alfaro, Hermógenes Hernán",
+    "Goitia Segovia, Hernán Hernando",
+    "Govea Molina, Hernando Hilario",
+    "Gracia Guevara, Hilario Hilarion",
+    "Granillo Ascencio, Hilarion Hipólito",
+    "Grijalva Chicas, Hipólito Homero",
+    "Guajardo Villalta, Homero Honorato",
+    "Guardado Pineda, Honorato Honorio",
+    "Guerra Cornejo, Honorio Horacio",
+    "Guerrero Berríos, Horacio Huberto",
+    "Guevara Montoya, Huberto Hudson",
+    "Guillén Saravia, Hudson Hugo",
+    "Guitérrez Cáceres, Hugo Humberto",
+    "Guzmán Trujillo, Humberto Ian",
+    "Haro Menéndez, Ian Ignacio",
+    "Henríquez Sandoval, Ignacio Iker",
+    "Hernández Bonilla, Iker Isaías",
+    "Herrera Merino, Isaías Ismael",
+    "Huerta Cortez, Ismael Israel",
+    "Hurtado Rosales, Israel Isaias",
+    "Ibarra Landaverde, Isaias Isidoro",
+    "Iglesias Gómez, Isidoro Isidro",
+    "Infante Flores, Isidro Ismael",
+    "Inzunza Rodríguez, Ismael Israel",
+    "Iñiguez Alvarado, Israel Isaias",
+    "Iracheta Gutiérrez, Isaias Isidoro",
+    "Iriarte Castaneda, Isidoro Isidro",
+    "Islas Ramírez, Isidro Ismael",
+    "Iturbide López, Ismael Israel",
+    "Izaguirre González, Israel Isaias",
+    "Jaco Pérez, Isaias Isidoro",
+    "Jácome Sánchez, Isidoro Isidro",
+    "Jaime Fuentes, Isidro Ismael",
+    "Jaramillo Cruz, Ismael Israel",
+    "Jardín Meza, Israel Isaias",
+    "Jasso Peña, Isaias Isidoro",
+    "Jiménez Aguilar, Isidoro Isidro",
+    "Jirón Rivera, Isidro Ismael",
+    "Joachín Romero, Ismael Israel",
+    "Joya Torres, Israel Isaias",
+    "Juárez Díaz, Isaias Isidoro",
+    "Junco Espinoza, Isidoro Isidro",
+    "Júnior Castillo, Isidro Ismael",
+    "Jure Ortiz, Ismael Israel",
+    "Jurado Serrano, Israel Isaias",
+    "Justiniano Ramos, Isaias Isidoro",
+    "Larios Vásquez, Isidoro Isidro",
+    "Lara Henríquez, Isidro Ismael",
+    "Larrinaga Miranda, Ismael Israel",
+    "Lasso Jovel, Israel Isaias",
+    "Lastra Amaya, Isaias Isidoro",
+    "Laureano Menjívar, Isidoro Isidro",
+    "Laya Rivas, Isidro Ismael",
+    "Lazcano Ventura, Ismael Israel",
+    "Leal Portillo, Israel Isaias",
+    "Leiva Orellana, Isaias Isidoro",
+    "Lemus Guardado, Isidoro Isidro",
+    "León Cabrera, Isidro Ismael",
+    "Leyva Zelaya, Ismael Israel",
+    "Licea Quintanilla, Israel Isaias",
+    "Limón Quijada, Isaias Isidoro",
+    "Linares Meléndez, Isidoro Isidro",
+    "Lira Beltrán, Isidro Ismael",
+    "Llamas Alfaro, Ismael Israel",
+    "Llano Segovia, Israel Isaias",
+    "Llanos Molina, Isaias Isidoro",
+    "Loaiza Guevara, Isidoro Isidro",
+    "Lobato Ascencio, Isidro Ismael",
+    "Lodoza Chicas, Ismael Israel",
+    "Lomas Villalta, Israel Isaias",
+    "Lomelí Pineda, Isaias Isidoro",
+    "Lona Cornejo, Isidoro Isidro",
+    "Longoria Berríos, Isidro Ismael",
+    "Lora Montoya, Ismael Israel",
+    "Loredo Saravia, Israel Isaias",
+    "Loria Cáceres, Isaias Isidoro",
+    "Lozano Trujillo, Isidoro Isidro",
+    "Lucero Menéndez, Isidro Ismael",
+    "Lugo Sandoval, Ismael Israel",
+    "Luis Bonilla, Israel Isaias",
+    "Luján Merino, Isaias Isidoro",
+    "Luna Cortez, Isidoro Isidro",
+    "Macías Rosales, Isidro Ismael",
+    "Madrigal Landaverde, Ismael Israel",
+    "Madrid Gómez, Israel Isaias",
+    "Magueyal Flores, Isaias Isidoro",
+    "Maldonado Rodríguez, Isidoro Isidro",
+    "Márquez Alvarado, Isidro Ismael",
+    "Marroquín Gutiérrez, Ismael Israel",
+    "Martínez Castaneda, Israel Isaias",
+    "Mata Ramírez, Isaias Isidoro",
+    "Mateo López, Isidoro Isidro",
+    "Matías González, Isidro Ismael",
+    "Mauricio Pérez, Ismael Israel",
+    "Mayorga Sánchez, Israel Isaias",
+    "Medina Fuentes, Isaias Isidoro",
+    "Mejía Cruz, Isidoro Isidro",
+    "Melchor Meza, Isidro Ismael",
+    "Mellado Peña, Ismael Israel",
+    "Mendoza Aguilar, Israel Isaias",
+    "Mercado Rivera, Isaias Isidoro",
+    "Merino Romero, Isidoro Isidro",
+    "Mesa Torres, Isidro Ismael",
+    "Meza Díaz, Ismael Israel",
+    "Mier Espinoza, Israel Isaias",
+    "Mijangos Castillo, Isaias Isidoro",
+    "Milla Ortiz, Isidoro Isidro",
+    "Millán Serrano, Isidro Ismael",
+    "Mina Ramos, Ismael Israel",
+    "Miranda Vásquez, Israel Isaias",
+    "Mireles Henríquez, Isaias Isidoro",
+    "Misa Miranda, Isidoro Isidro",
+    "Moctezuma Jovel, Isidro Ismael",
+    "Mójica Amaya, Ismael Israel",
+    "Molina Menjívar, Israel Isaias",
+    "Moncada Rivas, Isaias Isidoro",
+    "Mondragón Ventura, Isidoro Isidro",
+    "Monroy Portillo, Isidro Ismael",
+    "Monsalve Orellana, Ismael Israel",
+    "Montalvo Guardado, Israel Isaias",
+    "Montaño Cabrera, Isaias Isidoro",
+    "Montecinos Zelaya, Isidoro Isidro",
+    "Montes Quintanilla, Isidro Ismael",
+    "Montiel Quijada, Ismael Israel",
+    "Montoya Meléndez, Israel Isaias",
+    "Mora Beltrán, Isaias Isidoro",
+    "Morales Alfaro, Isidoro Isidro",
+    "Moreno Segovia, Isidro Ismael",
+    "Morfín Molina, Ismael Israel",
+    "Morín Guevara, Israel Isaias",
+    "Morquecho Ascencio, Isaias Isidoro",
+    "Mortera Chicas, Isidoro Isidro",
+    "Moscoso Villalta, Isidro Ismael",
+    "Moya Pineda, Ismael Israel",
+    "Munguía Cornejo, Israel Isaias",
+    "Muñoz Berríos, Isaias Isidoro",
+    "Murcia Montoya, Isidoro Isidro",
+    "Murillo Saravia, Isidro Ismael",
+    "Muro Cáceres, Ismael Israel",
+    "Nájera Trujillo, Israel Isaias",
+    "Naranjo Menéndez, Isaias Isidoro",
+    "Narváez Sandoval, Isidoro Isidro",
+    "Navarro Bonilla, Isidro Ismael",
+    "Negrete Merino, Ismael Israel",
+    "Neira Cortez, Israel Isaias",
+    "Neri Rosales, Isaias Isidoro",
+    "Nieto Landaverde, Isidoro Isidro",
+    "Nino Gómez, Isidro Ismael",
+    "Noguez Flores, Ismael Israel",
+    "Noriega Rodríguez, Israel Isaias",
+    "Novoa Alvarado, Isaias Isidoro",
+    "Núñez Gutiérrez, Isidoro Isidro",
+    "Obando Castaneda, Isidro Ismael",
+    "Ocampo Ramírez, Ismael Israel",
+    "Ochoa López, Israel Isaias",
+    "Olaiz González, Isaias Isidoro",
+    "Olano Pérez, Isidoro Isidro",
+    "Oliva Sánchez, Isidro Ismael",
+    "Olivas Fuentes, Ismael Israel",
+    "Olivera Cruz, Israel Isaias",
+    "Orellana Meza, Isaias Isidoro",
+    "Ornelas Peña, Isidoro Isidro",
+    "Orozco Aguilar, Isidro Ismael",
+    "Orta Rivera, Ismael Israel",
+    "Ortíz Romero, Israel Isaias",
+    "Osorio Torres, Isaias Isidoro",
+    "Otero Díaz, Isidoro Isidro",
+    "Othon Espinoza, Isidro Ismael",
+    "Oviedo Castillo, Ismael Israel",
+    "Pacheco Ortiz, Israel Isaias",
+    "Padilla Serrano, Isaias Isidoro",
+    "Páez Ramos, Isidoro Isidro",
+    "Palacios Vásquez, Isidro Ismael",
+    "Palomino Henríquez, Ismael Israel",
+    "Paniagua Miranda, Israel Isaias",
+    "Pantoja Jovel, Isaias Isidoro",
+    "Parada Amaya, Isidoro Isidro",
+    "Parra Menjívar, Isidro Ismael",
+    "Partida Rivas, Ismael Israel",
+    "Pasarán Ventura, Israel Isaias",
+    "Patiño Portillo, Isaias Isidoro",
+    "Pavón Orellana, Isidoro Isidro",
+    "Paz Guardado, Isidro Ismael",
+    "Peña Cabrera, Ismael Israel",
+    "Peralta Zelaya, Israel Isaias",
+    "Perea Quintanilla, Isaias Isidoro",
+    "Peres Quijada, Isidoro Isidro",
+    "Pérez Meléndez, Isidro Ismael",
+    "Pichardo Beltrán, Ismael Israel",
+    "Pineda Alfaro, Israel Isaias",
+    "Piñón Segovia, Isaias Isidoro",
+    "Pizarro Molina, Isidoro Isidro",
+    "Plascencia Guevara, Isidro Ismael",
+    "Plata Ascencio, Ismael Israel",
+    "Polanco Chicas, Israel Isaias",
+    "Pompa Villalta, Isaias Isidoro",
+    "Ponce Pineda, Isidoro Isidro",
+    "Portillo Cornejo, Isidro Ismael",
+    "Portugal Berríos, Ismael Israel",
+    "Posada Montoya, Israel Isaias",
+    "Preciado Saravia, Isaias Isidoro",
+    "Prieto Cáceres, Isidoro Isidro",
+    "Puente Trujillo, Isidro Ismael",
+    "Puerta Menéndez, Ismael Israel",
+    "Pulido Sandoval, Israel Isaias",
+    "Quezada Bonilla, Isaias Isidoro",
+    "Quijada Merino, Isidoro Isidro",
+    "Quintero Cortez, Isidro Ismael",
+    "Quiroz Rosales, Ismael Israel",
+    "Quintana Landaverde, Israel Isaias",
+    "Rábago Gómez, Isaias Isidoro",
+    "Rangel Flores, Isidoro Isidro",
+    "Rascón Rodríguez, Isidro Ismael",
+    "Rea Alvarado, Ismael Israel",
+    "Rebollar Gutiérrez, Israel Isaias",
+    "Redondo Castaneda, Isaias Isidoro",
+    "Regalado Ramírez, Isidoro Isidro",
+    "Rentería López, Isidro Ismael",
+    "Requena González, Ismael Israel",
+    "Reséndiz Pérez, Israel Isaias",
+    "Retana Sánchez, Isaias Isidoro",
+    "Reyes Fuentes, Isidoro Isidro",
+    "Reyna Cruz, Isidro Ismael",
+    "Reynoso Meza, Ismael Israel",
+    "Rincón Peña, Israel Isaias",
+    "Ríos Aguilar, Isaias Isidoro",
+    "Riva Rivera, Isidoro Isidro",
+    "Rivera Romero, Isidro Ismael",
+    "Rivero Torres, Ismael Israel",
+    "Robledo Díaz, Israel Isaias",
+    "Robles Espinoza, Isaias Isidoro",
+    "Rocha Castillo, Isidoro Isidro",
+    "Rodas Ortiz, Isidro Ismael",
+    "Rodela Serrano, Ismael Israel",
+    "Rojas Ramos, Israel Isaias",
+    "Rojo Vásquez, Isaias Isidoro",
+    "Román Henríquez, Isidoro Isidro",
+    "Romero Miranda, Isidro Ismael",
+    "Romo Jovel, Ismael Israel",
+    "Rosales Amaya, Israel Isaias",
+    "Rosario Menjívar, Isaias Isidoro",
+    "Rosas Rivas, Isidoro Isidro",
+    "Rosendo Ventura, Isidro Ismael",
+    "Ruano Portillo, Ismael Israel",
+    "Rubalcava Orellana, Israel Isaias",
+    "Rubio Guardado, Isaias Isidoro",
+    "Ruelas Cabrera, Isidoro Isidro",
+    "Ruiz Zelaya, Isidro Ismael",
+    "Saavedra Quintanilla, Ismael Israel",
+    "Sáenz Quijada, Israel Isaias",
+    "Salas Meléndez, Isaias Isidoro",
+    "Salazar Beltrán, Isidoro Isidro",
+    "Salcedo Alfaro, Isidro Ismael",
+    "Saldaña Segovia, Ismael Israel",
+    "Saldivar Molina, Israel Isaias",
+    "Salgado Guevara, Isaias Isidoro",
+    "Salinas Ascencio, Isidoro Isidro",
+    "Salmerón Chicas, Isidro Ismael",
+    "Salomón Villalta, Ismael Israel",
+    "Saltillo Pineda, Israel Isaias",
+    "Salvatierra Cornejo, Isaias Isidoro",
+    "Samayoa Berríos, Isidoro Isidro",
+    "Sanabria Montoya, Isidro Ismael",
+    "Sánchez Saravia, Ismael Israel",
+    "Sandoval Cáceres, Israel Isaias",
+    "Sanguinés Trujillo, Isaias Isidoro",
+    "Santamaría Menéndez, Isidoro Isidro",
+    "Santana Sandoval, Isidro Ismael",
+    "Santiago Bonilla, Ismael Israel",
+    "Santillán Merino, Israel Isaias",
+    "Santos Cortez, Isaias Isidoro",
+    "Sarmiento Landaverde, Isidoro Isidro",
+    "Sarria Gómez, Isidro Ismael",
+    "Sauceda Flores, Ismael Israel",
+    "Saucedo Rodríguez, Israel Isaias",
+    "Sauri Alvarado, Isaias Isidoro",
+    "Sayavedra Gutiérrez, Isidoro Isidro",
+    "Segovia Castaneda, Isidro Ismael",
+    "Serna Ramírez, Ismael Israel",
+    "Serpa López, Israel Isaias",
+    "Serrano González, Isaias Isidoro",
+    "Sevilla Pérez, Isidoro Isidro",
+    "Sierra Sánchez, Isidro Ismael",
+    "Sifuentes Fuentes, Ismael Israel",
+    "Sigüenza Cruz, Israel Isaias",
+    "Silva Meza, Isaias Isidoro",
+    "Simental Peña, Isidoro Isidro",
+    "Simeón Aguilar, Isidro Ismael",
+    "Simon Rivera, Ismael Israel",
+    "Siqueiros Romero, Israel Isaias",
+    "Solano Torres, Isaias Isidoro",
+    "Solares Díaz, Isidoro Isidro",
+    "Solís Espinoza, Isidro Ismael",
+    "Solórzano Castillo, Ismael Israel",
+    "Soria Ortiz, Israel Isaias",
+    "Soriano Serrano, Isaias Isidoro",
+    "Soto Ramos, Isidoro Isidro",
+    "Suárez Vásquez, Isidro Ismael",
+    "Subías Henríquez, Ismael Israel",
+    "Suero Miranda, Israel Isaias",
+    "Suncín Jovel, Isaias Isidoro",
+    "Taboada Amaya, Isidoro Isidro",
+    "Tafolla Menjívar, Isidro Ismael",
+    "Tamayo Rivas, Ismael Israel",
+    "Tapia Ventura, Israel Isaias",
+    "Taracena Portillo, Isaias Isidoro",
+    "Téllez Orellana, Isidoro Isidro",
+    "Tenorio Guardado, Isidro Ismael",
+    "Terán Cabrera, Ismael Israel",
+    "Terrazas Zelaya, Israel Isaias",
+    "Tirado Quintanilla, Isaias Isidoro",
+    "Tisnado Quijada, Isidoro Isidro",
+    "Toloza Meléndez, Isidro Ismael",
+    "Tome Beltrán, Ismael Israel",
+    "Torres Alfaro, Israel Isaias",
+    "Trejo Segovia, Isaias Isidoro",
+    "Treviño Molina, Isidoro Isidro",
+    "Trujillo Guevara, Isidro Ismael",
+    "Tuñas Ascencio, Ismael Israel",
+    "Turcios Chicas, Israel Isaias",
+    "Ugalde Villalta, Isaias Isidoro",
+    "Ugarte Pineda, Isidoro Isidro",
+    "Ulate Cornejo, Isidro Ismael",
+    "Ulloa Berríos, Ismael Israel",
+    "Umaña Montoya, Israel Isaias",
+    "Uribe Saravia, Isaias Isidoro",
+    "Urías Cáceres, Isidoro Isidro",
+    "Urrutia Trujillo, Isidro Ismael",
+    "Urzúa Menéndez, Ismael Israel",
+    "Uzcanga Sandoval, Israel Isaias",
+    "Valadez Bonilla, Isaias Isidoro",
+    "Valdés Merino, Isidoro Isidro",
+    "Valdez Cortez, Isidro Ismael",
+    "Valencia Rosales, Ismael Israel",
+    "Valenzuela Landaverde, Israel Isaias",
+    "Valladares Gómez, Isaias Isidoro",
+    "Valle Flores, Isidoro Isidro",
+    "Vallejo Rodríguez, Isidro Ismael",
+    "Valles Alvarado, Ismael Israel",
+    "Varela Gutiérrez, Israel Isaias",
+    "Vargas Castaneda, Isaias Isidoro",
+    "Vásquez Ramírez, Isidoro Isidro",
+    "Vázquez López, Isidro Ismael",
+    "Vega González, Ismael Israel",
+    "Velasco Pérez, Israel Isaias",
+    "Velásquez Sánchez, Isaias Isidoro",
+    "Velázquez Fuentes, Isidoro Isidro",
+    "Vélez Cruz, Isidro Ismael",
+    "Venegas Meza, Ismael Israel",
+    "Vera Peña, Israel Isaias",
+    "Verdugo Aguilar, Isaias Isidoro",
+    "Vergara Rivera, Isidoro Isidro",
+    "Verján Romero, Isidro Ismael",
+    "Vianey Torres, Ismael Israel",
+    "Vides Díaz, Israel Isaias",
+    "Vieyra Espinoza, Isaias Isidoro",
+    "Vilches Castillo, Isidoro Isidro",
+    "Villegas Ortiz, Isidro Ismael",
+    "Villacorta Serrano, Ismael Israel",
+    "Villafuerte Ramos, Israel Isaias",
+    "Villagómez Vásquez, Isaias Isidoro",
+    "Villalba Henríquez, Isidoro Isidro",
+    "Villalobos Miranda, Isidro Ismael",
+    "Villalón Jovel, Ismael Israel",
+    "Villalpando Amaya, Israel Isaias",
+    "Villanueva Menjívar, Isaias Isidoro",
+    "Villar Rivas, Isidoro Isidro",
+    "Villareal Ventura, Isidro Ismael",
+    "Villarreal Portillo, Ismael Israel",
+    "Villaseñor Orellana, Israel Isaias",
+    "Villatoro Guardado, Isaias Isidoro",
+    "Villaverde Cabrera, Isidoro Isidro",
+    "Villegas Zelaya, Isidro Ismael",
+    "Viveros Quintanilla, Ismael Israel",
+    "Vizcarra Quijada, Israel Isaias",
+    "Vizcaíno Meléndez, Isaias Isidoro",
+    "Xicoténcatl Beltrán, Isidoro Isidro",
+    "Yáñez Alfaro, Isidro Ismael",
+    "Yepez Segovia, Ismael Israel",
+    "Yerena Molina, Israel Isaias",
+    "Yocupicio Guevara, Isaias Isidoro",
+    "Yoguez Ascencio, Isidoro Isidro",
+    "Yáñez Chicas, Isidro Ismael",
+    "Zacarías Villalta, Ismael Israel",
+    "Zaldívar Pineda, Israel Isaias",
+    "Zambrano Cornejo, Isaias Isidoro",
+    "Zamarripa Berríos, Isidoro Isidro",
+    "Zamora Montoya, Isidro Ismael",
+    "Zavala Saravia, Ismael Israel",
+    "Zayas Cáceres, Israel Isaias",
+    "Zepeda Trujillo, Isaias Isidoro",
+    "Zermeño Menéndez, Isidoro Isidro",
+    "Zetina Sandoval, Isidro Ismael",
+    "Ziur Bonilla, Ismael Israel",
+    "Zorrilla Merino, Israel Isaias",
+    "Zubillaga Cortez, Isaias Isidoro",
+    "Zúñiga Rosales, Isidoro Isidro"
+  ];
+
+  const NOMBRES_MUJERES = [
+    "Rosales Landaverde, María Fernanda",
+    "Martínez Quintanilla, Ana Sofía",
+    "Gómez Meléndez, Valentina Isabella",
+    "Flores Henríquez, Camila Alejandra",
+    "Rodríguez Palacios, Lucía Gabriela",
+    "Alvarado Benítez, Emma Victoria",
+    "Gutiérrez Mendoza, Mía Paulina",
+    "Castaneda Orellana, Renata Jimena",
+    "Ramírez Vásquez, Zoe Valeria",
+    "López Interiano, Sofía Elena",
+    "González Portillo, Martina Isabel",
+    "Pérez Lemus, Julieta Fernanda",
+    "Sánchez Cisneros, Alicia Carmen",
+    "Fuentes Zelaya, Clara Inés",
+    "Cruz Guardado, Rebeca Andrea",
+    "Meza Valladares, Carla Antonella",
+    "Peña Barahona, Paola Carolina",
+    "Aguilar Morán, Vanessa Lissette",
+    "Rivera Recinos, Daniela Michelle",
+    "Romero Escalante, Gabriela Beatriz",
+    "Torres Menjívar, Laura Cristina",
+    "Díaz Guardado, Patricia Elena",
+    "Espinoza Calderón, Sandra Maribel",
+    "Castillo Beltrán, Jessica Paola",
+    "Ortiz Villalobos, Karen Judith",
+    "Serrano Renderos, Cynthia Raquel",
+    "Ramos Munguía, Glenda Elizabeth",
+    "Vásquez Cartagena, Norma Estela",
+    "Henríquez Pleitez, Xiomara Alexandra",
+    "Miranda Solórzano, Wendy Verónica",
+    "Jovel Galdámez, Andrea Leticia",
+    "Amaya Marroquín, Brenda Marielos",
+    "Menjívar Quijada, Cindy Marisol",
+    "Rivas Huezo, Diana Elena",
+    "Ventura Zaldívar, Erica Yaneth",
+    "Portillo Carpio, Fanny Maribel",
+    "Orellana Arévalo, Gretel Abigail",
+    "Guardado Lainez, Heidi Paola",
+    "Cabrera Monterrosa, Iris Jacqueline",
+    "Zelaya Coreas, Jennifer Michell",
+    "Quintanilla Lovato, Kiara Aracely",
+    "Quijada Granados, Lorena Gabriela",
+    "Meléndez Peraza, María José",
+    "Beltrán Alfaro, Nelly Carolina",
+    "Alfaro Castellanos, Odeth Magdalena",
+    "Segovia Molina, Pamela Raquel",
+    "Molina Guevara, Rosario Itzel",
+    "Guevara Ascencio, Silvia Marcela",
+    "Ascencio Chicas, Teresa De Jesús",
+    "Chicas Villalta, Ursula Verónica",
+    "Villalta Pineda, Vilma Patricia",
+    "Pineda Cornejo, Wendy Beatriz",
+    "Cornejo Berríos, Yessenia Lissette",
+    "Berríos Montoya, Zulema Mariel",
+    "Montoya Saravia, Alba Nohemí",
+    "Saravia Cáceres, Blanca Alicia",
+    "Cáceres Trujillo, Carmen Cecilia",
+    "Trujillo Menéndez, Dolores Consuelo",
+    "Menéndez Sandoval, Elena María",
+    "Sandoval Bonilla, Flor De María",
+    "Bonilla Merino, Graciela Esperanza",
+    "Merino Cortez, Hortencia Anahí",
+    "Cortez Rosales, Inés Marisol",
+    "Landaverde Gómez, Julia Elena",
+    "Palacios Flores, Karla Patricia",
+    "Benítez Rodríguez, Lidia Ester",
+    "Mendoza Alvarado, Maritza Idalia",
+    "Orellana Gutiérrez, Nancy Francisca",
+    "Vásquez Castaneda, Olga Margarita",
+    "Interiano Ramírez, Perla Jeannette",
+    "Portillo López, Reina Maricela",
+    "Lemus González, Rosa Amalia",
+    "Cisneros Pérez, Sara Azucena",
+    "Zelaya Sánchez, Tania Michelle",
+    "Guardado Fuentes, Úrsula Carolina",
+    "Valladares Cruz, Verónica Leticia",
+    "Barahona Meza, Waleska Beatriz",
+    "Morán Peña, Xenia Alejandra",
+    "Recinos Aguilar, Yesenia Maribel",
+    "Escalante Rivera, Zenaida Beatriz",
+    "Menjívar Romero, Agustina Esperanza",
+    "Guardado Torres, Amalia Celeste",
+    "Calderón Díaz, Bernarda Eugenia",
+    "Beltrán Espinoza, Catalina Isabel",
+    "Villalobos Castillo, Clemencia Aurora",
+    "Renderos Ortiz, Domitila Angélica",
+    "Munguía Serrano, Elvira Concepción",
+    "Cartagena Ramos, Feliciana Belén",
+    "Pleitez Vásquez, Genoveva Soledad",
+    "Solórzano Henríquez, Herminia Leticia",
+    "Galdámez Miranda, Irma Nelly",
+    "Marroquín Jovel, Justina Ivonne",
+    "Quijada Amaya, Leonor Griselda",
+    "Huezo Menjívar, Magdalena Rosalinda",
+    "Zaldívar Rivas, Natividad Celina",
+    "Carpio Ventura, Oliva Ofelia",
+    "Arévalo Portillo, Petrona Filomena",
+    "Lainez Orellana, Rafaela Jacinta",
+    "Monterrosa Guardado, Rufina Francisca",
+    "Coreas Cabrera, Susana Nicolasa",
+    "Lovato Quintanilla, Teodora Tomasa",
+    "Granados Quijada, Vicenta Gregoria",
+    "Peraza Meléndez, Albina Leonor",
+    "Alfaro Beltrán, Benita Rosaura",
+    "Castellanos Alfaro, Celia Amelia",
+    "Molina Segovia, Dorotea Candelaria",
+    "Guevara Molina, Eduviges Blanca",
+    "Ascencio Guevara, Filomena Argentina",
+    "Chicas Ascencio, Gertrudis Matilde",
+    "Villalta Chicas, Hilda Ernestina",
+    "Pineda Villalta, Imelda Amparo",
+    "Cornejo Pineda, Jovita Alvarada",
+    "Berríos Cornejo, Laurita Genoveva",
+    "Montoya Berríos, Modesta Bernarda",
+    "Saravia Montoya, Norberta Clotilde",
+    "Cáceres Saravia, Otilia Luisa",
+    "Trujillo Cáceres, Pastora Hortensia",
+    "Menéndez Trujillo, Quintina Inocencia",
+    "Sandoval Menéndez, Ramona Didáctica",
+    "Bonilla Sandoval, Sabina Nereida",
+    "Merino Bonilla, Tiburcia Pilar",
+    "Cortez Merino, Úrsula Filomena",
+    "Rosales Cortez, Victoria Eulalia",
+    "Landaverde Rosales, Wilma Matilde",
+    "Gómez Landaverde, Yolanda Crisanta",
+    "Flores Gómez, Zoraida Eduviges",
+    "Rodríguez Flores, Aracelis Lourdes",
+    "Alvarado Rodríguez, Belisaria Yolanda",
+    "Gutiérrez Alvarado, Concepción Felicita",
+    "Castaneda Gutiérrez, Divina Maria",
+    "Ramírez Castaneda, Enriqueta Consuelo",
+    "López Ramírez, Fernanda Esperanza",
+    "González López, Graciela Raquel",
+    "Pérez González, Hermelinda Rosa",
+    "Sánchez Pérez, Indira Rocío",
+    "Fuentes Sánchez, Jacinta Clemencia",
+    "Cruz Fuentes, Kilma Cecilia",
+    "Meza Cruz, Libertad Adela",
+    "Peña Meza, Manuela Rubí",
+    "Aguilar Peña, Noemí Esther",
+    "Rivera Aguilar, Ofelia Berenice",
+    "Romero Rivera, Purísima Concepción",
+    "Torres Romero, Rosaura Elizabeth",
+    "Díaz Torres, Silvina Carolina",
+    "Espinoza Díaz, Trinidad Inés",
+    "Castillo Espinoza, Urbana María",
+    "Ortiz Castillo, Virginia Fernanda",
+    "Serrano Ortiz, Xiomara Guiselle",
+    "Ramos Serrano, Yadira Cristela",
+    "Vásquez Ramos, Zulma Reina",
+    "Henríquez Vásquez, Alejandra Vanessa",
+    "Miranda Henríquez, Brissa Anahí",
+    "Jovel Miranda, Celina Rosario",
+    "Amaya Jovel, Daniela Antonella",
+    "Menjívar Amaya, Esmeralda Jasmin",
+    "Rivas Menjívar, Fabiola Patricia",
+    "Ventura Rivas, Glenda Maricela",
+    "Portillo Ventura, Haidee Yamileth",
+    "Orellana Portillo, Iliana Eunice",
+    "Guardado Orellana, Jazmín Lorena",
+    "Cabrera Guardado, Karina Elizabeth",
+    "Zelaya Cabrera, Linda Marisol",
+    "Quintanilla Zelaya, Melisa Alejandra",
+    "Quijada Quintanilla, Nidia Raquel",
+    "Meléndez Quijada, Oriana Elisa",
+    "Beltrán Meléndez, Priscila Marie",
+    "Alfaro Beltrán, Rebeca Alhelí",
+    "Segovia Alfaro, Sharol Antonella",
+    "Molina Segovia, Tatiana María",
+    "Guevara Molina, Uva Alicia",
+    "Ascencio Guevara, Vanessa Anahí",
+    "Chicas Ascencio, Wendy Carolina",
+    "Villalta Chicas, Xóchitl Araceli",
+    "Pineda Villalta, Yuridia Concepción",
+    "Cornejo Pineda, Zayda Beatriz",
+    "Berríos Cornejo, Amanda Esperanza",
+    "Montoya Berríos, Betzabe Leticia",
+    "Saravia Montoya, Cecilia Irina",
+    "Cáceres Saravia, Débora Sarai",
+    "Trujillo Cáceres, Elisa Mariana",
+    "Menéndez Trujillo, Florinda Belén",
+    "Sandoval Menéndez, Grecia Cecilia",
+    "Bonilla Sandoval, Haydeé del Carmen",
+    "Merino Bonilla, Ingrid Violeta",
+    "Cortez Merino, Jéssica Mariela",
+    "Rosales Cortez, Kathia Maricela",
+    "Landaverde Rosales, Laura Elena",
+    "Gómez Landaverde, Mabel Cristina",
+    "Flores Gómez, Nayeli Paola",
+    "Rodríguez Flores, Omaira del Carmen",
+    "Alvarado Rodríguez, Paulina Gisselle",
+    "Gutiérrez Alvarado, Rosmery Arlette",
+    "Castaneda Gutiérrez, Suyapa Eleonora",
+    "Ramírez Castaneda, Tania Raquel",
+    "López Ramírez, Uliana Marisol",
+    "González López, Viviana Gabriela",
+    "Pérez González, Wendy Azucena",
+    "Sánchez Pérez, Ximena Alejandra",
+    "Fuentes Sánchez, Yamileth Sarai",
+    "Cruz Fuentes, Zuleika Estefanía",
+    "Acuña Palacios, Adriana Maribel",
+    "Aguiñaga Mendoza, Beatriz Elena",
+    "Alarcón Benítez, Carla Patricia",
+    "Albarrán Gutiérrez, Diana Carolina",
+    "Alcantara Castaneda, Edith Marisol",
+    "Almaraz Ramírez, Fanny Lissette",
+    "Altamirano López, Gaby Elizabeth",
+    "Anaya González, Heydi Paola",
+    "Anguiano Pérez, Iris Guadalupe",
+    "Antúnez Sánchez, Jessenia Raquel",
+    "Aranda Fuentes, Karina Michelle",
+    "Arciniega Cruz, Lorena Beatriz",
+    "Arellano Meza, Mónica Alejandra",
+    "Armenta Peña, Nancy Estela",
+    "Arredondo Aguilar, Olga Lidia",
+    "Arreola Rivera, Patricia Ester",
+    "Arteaga Romero, Reina Isabel",
+    "Atilano Torres, Sara Julissa",
+    "Avalos Díaz, Tania Maribel",
+    "Avilés Espinoza, Ursula Paulina",
+    "Bahena Castillo, Verónica Marisela",
+    "Balderas Ortiz, Wendy Gabriela",
+    "Barajas Serrano, Xenia Yolanda",
+    "Bárcenas Ramos, Yessica Anahí",
+    "Barragán Vásquez, Zulema Andrea",
+    "Barrera Henríquez, Ada Ruth",
+    "Barrientos Miranda, Brenda Liseth",
+    "Barros Jovel, Claudia Marcela",
+    "Becerra Amaya, Daysi Marlene",
+    "Bedolla Menjívar, Eva Noemí",
+    "Bello Rivas, Fatima del Carmen",
+    "Benavides Ventura, Gilda María",
+    "Bermúdez Portillo, Hilda Marina",
+    "Bernal Orellana, Ilse Daniela",
+    "Bravo Guardado, Jacqueline Madai",
+    "Bustamante Cabrera, Katia Vanesa",
+    "Bustos Zelaya, Lesly Samanta",
+    "Caballero Quintanilla, María Fernanda",
+    "Cabral Quijada, Nubia Celeste",
+    "Cabrera Meléndez, Odilia Marisol",
+    "Cáceres Beltrán, Perla María",
+    "Cadena Alfaro, Rocío del Carmen",
+    "Caldera Segovia, Silvia Elena",
+    "Calvillo Molina, Tania Elizabeth",
+    "Camacho Guevara, Victoria Ester",
+    "Camargo Ascencio, Wendy Marisol",
+    "Campos Chicas, Xenia Raquel",
+    "Canales Villalta, Yeimy Carolina",
+    "Canseco Pineda, Zulma Cristela",
+    "Cantú Cornejo, Alma Delia",
+    "Cárdenas Berríos, Blanca Estela",
+    "Carmona Montoya, Cecilia Maribel",
+    "Carranza Saravia, Delia Esperanza",
+    "Carrasco Cáceres, Elvia Maritza",
+    "Carrillo Trujillo, Flor Azucena",
+    "Carvajal Menéndez, Gloria Eloísa",
+    "Casillas Sandoval, Hilda Marisol",
+    "Castañeda Bonilla, Ismene Aracely",
+    "Castellanos Merino, Jéssica Janeth",
+    "Castillo Cortez, Karen Beatriz",
+    "Castro Rosales, Leslie Carolina",
+    "Cavazos Landaverde, Milagro del Carmen",
+    "Cazares Gómez, Nelly Margarita",
+    "Ceja Flores, Orquídea Marlene",
+    "Centeno Rodríguez, Patricia Consuelo",
+    "Cervantes Alvarado, Raquel Abigail",
+    "Chacón Gutiérrez, Sonia Maribel",
+    "Chapa Castaneda, Teresa Lourdes",
+    "Chávez Ramírez, Úrsula Violeta",
+    "Chavarria López, Viviana Araceli",
+    "Cisneros González, Wendy Beatriz",
+    "Clemente Pérez, Xiomara Guadalupe",
+    "Colunga Sánchez, Yolanda Ivette",
+    "Concha Fuentes, Zenaida Rocío",
+    "Contreras Cruz, Angélica María",
+    "Cordero Meza, Belkis Cristina",
+    "Córdova Peña, Corina Isabel",
+    "Corona Aguilar, Dulce María",
+    "Coronado Rivera, Estefanía Leticia",
+    "Corral Romero, Fabiola Raquel",
+    "Corrales Torres, Gissela Marie",
+    "Correa Díaz, Heydi Marisol",
+    "Cortéz Espinoza, Ivonne Dayana",
+    "Covarrubias Castillo, Jessica Abigail",
+    "Crespo Ortiz, Katherin Melissa",
+    "Cruz Serrano, Liceth Vanessa",
+    "Cuellar Ramos, Mabel Elisa",
+    "Dávila Vásquez, Nadia Paola",
+    "Delgado Henríquez, Oriana Sofía",
+    "Delgadillo Miranda, Pamela Nicole",
+    "Del Río Jovel, Rosario Beatriz",
+    "De Luna Amaya, Susana Estela",
+    "De la Cruz Menjívar, Tamara Michelle",
+    "De la O Rivas, Ulanda Celine",
+    "De la Rosa Ventura, Valeria Abigail",
+    "De la Torre Portillo, Wendy Marlene",
+    "Elías Orellana, Ximena Estefanía",
+    "Elizondo Guardado, Yesica Paola",
+    "Enríquez Cabrera, Zaira Lissette",
+    "Escalante Zelaya, Ana Gabriela",
+    "Escamilla Quintanilla, Britany Marisol",
+    "Escobar Quijada, Carmen Elena",
+    "Escobedo Meléndez, Daniela Raquel",
+    "Esparza Beltrán, Estrella Maribel",
+    "Espino Alfaro, Fernanda Leticia",
+    "Espinosa Segovia, Graciela María",
+    "Espinoza Molina, Heidi Rocío",
+    "Esquivel Guevara, Iris Yasmín",
+    "Estévez Ascencio, Jazmín Araceli",
+    "Estrada Chicas, Karla Cecilia",
+    "Fajardo Villalta, Lucía Alejandra",
+    "Farías Pineda, Mariana Beatriz",
+    "Feliciano Cornejo, Noelia Carolina",
+    "Fernández Berríos, Olga Patricia",
+    "Fernando Montoya, Paola Elizabeth",
+    "Ferrera Saravia, Reyna Marisol",
+    "Fierro Cáceres, Silvia Leticia",
+    "Figueroa Trujillo, Tatiana Gabriela",
+    "Flores Menéndez, Ursula Ivonne",
+    "Fonseca Sandoval, Valeria Michelle",
+    "Fragoso Bonilla, Wendy Rosalía",
+    "Francisco Merino, Xiomara Esther",
+    "Franco Cortez, Yency Paola",
+    "Fregoso Rosales, Zara Anahí",
+    "Frías Landaverde, Alba Luz",
+    "Fuentes Gómez, Bélgica Marisol",
+    "Gabriel Flores, Claudia Yamileth",
+    "Gaona Rodríguez, Dora Alicia",
+    "Garay Alvarado, Esmeralda Beatriz",
+    "Garcés Gutiérrez, Felícitas Raquel",
+    "García Castaneda, Gemma Lourdes",
+    "Garduño Ramírez, Hortensia Magdalena",
+    "Garibay López, Irma Leticia",
+    "Garrido González, Jacqueline Elizabeth",
+    "Garza Pérez, Keysi Maribel",
+    "Gaytán Sánchez, Larissa Antonella",
+    "Gil Fuentes, Maura Esperanza",
+    "Girón Cruz, Nereyda del Carmen",
+    "Godínez Meza, Ofelia Margarita",
+    "Godoy Peña, Perla Yadira",
+    "Goldámez Aguilar, Rosalba Martina",
+    "Gómez Rivera, Sabrina Marisol",
+    "Gonzalo Romero, Tamara Giselle",
+    "González Torres, Ursula Amparo",
+    "Gracia Díaz, Violeta Elizabeth",
+    "Granados Espinoza, Wilma Carolina",
+    "Guardado Castillo, Xenia Lissette",
+    "Gualdo Ortiz, Yvonne Aracely",
+    "Guerra Serrano, Zulma Maribel",
+    "Guerrero Ramos, Arantxa Sofía"
+  ];
+
+  // ============================================================
+  //  CÓDIGOS DE SECCIÓN
+  // ============================================================
+  const SECTION_CODES = [
+    "MA1A","MA1B","MA1C","MA1D","MA1E","MA1F","MA1G","MA1H","MA1I","MA1J","MA1K","MA1L","MA1M","MA1N","MA1O",
+    "DS1A","DS1B","DS1C","DS1D",
+    "ECA1A","ECA1B",
+    "MI1A","MI1B",
+    "SE1A","SE1B",
+    "ITSI1A",
+    "MA2A","MA2B","MA2C","MA2D","MA2E","MA2F","MA2G","MA2H","MA2I","MA2J",
+    "DS2A","DS2B",
+    "ECA2A","ECA2B",
+    "MI2A","MI2B",
+    "SE2A","SE2B",
+    "ITSI2A",
+    "MA3A","MA3B","MA3C","MA3D","MA3E","MA3F","MA3G","MA3H",
+    "DS3A","DS3B","DS3C",
+    "ECA3A","ECA3B",
+    "MI3A","MI3B",
+    "SE3A","SE3B",
+    "ITSI3A"
+  ];
+
+  const SPECIALTY_NAMES = {
+    'MA': 'Mecánica Automotriz',
+    'DS': 'Desarrollo de Software',
+    'ECA': 'Electrónica',
+    'MI': 'Mecánica Industrial',
+    'SE': 'Sistemas Eléctricos',
+    'ITSI': 'Infraestructura Tecnológica y Servicios Informáticos'
+  };
+
+  // ============================================================
+  //  ESTADO GLOBAL
+  // ============================================================
+  let allStudents = [];
+  let selectedStudentId = null;
+  let currentUser = null;
+  let currentRole = null; // 'maestro' o 'directivo'
+  let filterType = 'todos'; // 'todos', 'hombres', 'mujeres', 'codigo'
+  let filterCode = null; // código específico o null
+
+  // ============================================================
+  //  FUNCIONES DE GENERACIÓN
+  // ============================================================
+  function generateAllStudents() {
+    const total = [];
+    let idCounter = 1;
+    let maleIdx = 0;
+    let femaleIdx = 0;
+
+    const shuffled = [...SECTION_CODES];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    shuffled.forEach(sectionCode => {
+      for (let i = 0; i < 25; i++) {
+        const isFemale = Math.random() < 0.30;
+        let fullName;
+        if (isFemale) {
+          fullName = NOMBRES_MUJERES[femaleIdx % NOMBRES_MUJERES.length];
+          femaleIdx++;
+        } else {
+          fullName = NOMBRES_HOMBRES[maleIdx % NOMBRES_HOMBRES.length];
+          maleIdx++;
+        }
+        const specialtyCode = sectionCode.match(/^[A-Z]+/)[0];
+        const year = parseInt(sectionCode.match(/\d/)[0]);
+        const section = sectionCode.slice(-1);
+        const nie = String(1000000 + idCounter).padStart(7, '0');
+
+        total.push({
+          id: idCounter++,
+          name: fullName,
+          code: sectionCode,
+          specialtyCode,
+          specialtyName: SPECIALTY_NAMES[specialtyCode] || specialtyCode,
+          year,
+          section,
+          nie,
+          gender: isFemale ? 'female' : 'male',
+          transactions: []
+        });
+      }
+    });
+    return total;
+  }
+
+  // ============================================================
+  //  PERSISTENCIA (localStorage)
+  // ============================================================
+  function saveData() {
+    try {
+      localStorage.setItem('demeritStudents', JSON.stringify(allStudents));
+    } catch (e) {}
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem('demeritStudents');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          allStudents = parsed;
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  // ============================================================
+  //  CONSECUENCIAS
+  // ============================================================
+  function getConsequence(points) {
+    if (points >= 15) return { text: 'No promovido', cls: 'fail' };
+    if (points >= 10) return { text: 'Reunión dirección', cls: 'director' };
+    if (points >= 6) return { text: 'Aviso familiar', cls: 'family' };
+    if (points >= 3) return { text: 'Advertencia + reflexión', cls: 'warning' };
+    return { text: 'Sin consecuencias', cls: 'none' };
+  }
+
+  // ============================================================
+  //  TOAST
+  // ============================================================
+  function showToast(title, detail, consequence = null) {
+    const existing = document.querySelector('.toast-notification');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-notification';
+    let html = `<div class="toast-title">${title}</div><div class="toast-detail">${detail}</div>`;
+    if (consequence) {
+      html += `<div class="toast-consequence">⚠️ ${consequence}</div>`;
+    }
+    toast.innerHTML = html;
+    document.body.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
+  }
+
+  // ============================================================
+  //  OBTENER PUNTOS VISIBLES SEGÚN ROL
+  // ============================================================
+  function getVisiblePoints(student) {
+    if (currentRole === 'directivo') {
+      return student.transactions.filter(t => t.type === 'demerit').length;
+    } else { // maestro
+      return student.transactions.filter(t => t.type === 'demerit' && t.registradoPor === currentUser).length;
+    }
+  }
+
+  function getVisibleTransactions(student) {
+    if (currentRole === 'directivo') {
+      return student.transactions.slice(); // todas
+    } else {
+      return student.transactions.filter(t => t.registradoPor === currentUser);
+    }
+  }
+
+  // ============================================================
+  //  FILTRAR ALUMNOS POR GÉNERO/CÓDIGO (sin filtrar por deméritos)
+  // ============================================================
+  function getFilteredStudents() {
+    let students = allStudents.slice();
+
+    // Aplicar filtro de género o código
+    if (filterType === 'hombres') {
+      students = students.filter(s => s.gender === 'male');
+    } else if (filterType === 'mujeres') {
+      students = students.filter(s => s.gender === 'female');
+    } else if (filterType === 'codigo' && filterCode) {
+      students = students.filter(s => s.code === filterCode);
+    }
+    // 'todos' no filtra adicional
+
+    return students;
+  }
+
+  // ============================================================
+  //  RENDER: SECCIONES (muestra TODOS los alumnos, con puntaje visible)
+  // ============================================================
+  function renderSections() {
+    const container = document.getElementById('codeListContainer');
+    if (!container) return;
+
+    // Obtener alumnos filtrados por género/código (sin filtrar por deméritos)
+    const filtered = getFilteredStudents();
+
+    // Agrupar por código
+    const groups = {};
+    filtered.forEach(s => {
+      if (!groups[s.code]) groups[s.code] = [];
+      groups[s.code].push(s);
+    });
+
+    const sortedCodes = Object.keys(groups).sort();
+
+    let html = '';
+    sortedCodes.forEach(code => {
+      const students = groups[code];
+      const totalPoints = students.reduce((sum, s) => sum + getVisiblePoints(s), 0);
+      html += `<div class="code-item">
+        <div class="code-header" data-code="${code}">
+          <span>📚 ${code}</span>
+          <span class="badge-count">${students.length} alumnos · ${totalPoints} pts</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="code-students" id="students-${code}">
+          ${students.map(s => {
+            const pts = getVisiblePoints(s);
+            const isSelected = selectedStudentId === s.id;
+            return `<div class="student-card ${isSelected ? 'selected' : ''}" data-student-id="${s.id}">
+              <div class="info">
+                <span class="name">${s.name}</span>
+                <span class="detail">NIE: ${s.nie} · ${s.specialtyName}</span>
+              </div>
+              <span class="pts">${pts} pts</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    });
+
+    container.innerHTML = html;
+
+    // Eventos de toggle
+    document.querySelectorAll('.code-header').forEach(header => {
+      header.addEventListener('click', function(e) {
+        const code = this.dataset.code;
+        const panel = document.getElementById('students-' + code);
+        if (panel) {
+          panel.classList.toggle('open');
+          this.querySelector('.arrow').classList.toggle('open');
+        }
+      });
+    });
+
+    // Eventos de selección
+    document.querySelectorAll('.student-card').forEach(card => {
+      card.addEventListener('click', function() {
+        const id = parseInt(this.dataset.studentId);
+        selectStudent(id);
+      });
+    });
+
+    // Abrir sección del alumno seleccionado
+    if (selectedStudentId) {
+      const selected = allStudents.find(s => s.id === selectedStudentId);
+      if (selected) {
+        const panel = document.getElementById('students-' + selected.code);
+        if (panel) {
+          panel.classList.add('open');
+          const header = document.querySelector(`.code-header[data-code="${selected.code}"]`);
+          if (header) header.querySelector('.arrow').classList.add('open');
+        }
+      }
+    }
+
+    // Actualizar indicador de filtro
+    const indicator = document.getElementById('filterIndicator');
+    let label = 'Filtro: ';
+    if (filterType === 'todos') label += 'Todos';
+    else if (filterType === 'hombres') label += 'Hombres';
+    else if (filterType === 'mujeres') label += 'Mujeres';
+    else if (filterType === 'codigo' && filterCode) label += 'Código: ' + filterCode;
+    indicator.textContent = label;
+
+    // Marcar botón activo
+    document.querySelectorAll('.filter-buttons button').forEach(b => b.classList.remove('active'));
+    if (filterType === 'todos') document.getElementById('filterAllBtn').classList.add('active');
+    else if (filterType === 'hombres') document.getElementById('filterMaleBtn').classList.add('active');
+    else if (filterType === 'mujeres') document.getElementById('filterFemaleBtn').classList.add('active');
+    else if (filterType === 'codigo') document.getElementById('filterCodeBtn').classList.add('active');
+  }
+
+  // ============================================================
+  //  SELECCIONAR ALUMNO
+  // ============================================================
+  function selectStudent(id) {
+    selectedStudentId = id;
+    const student = allStudents.find(s => s.id === id);
+    if (!student) {
+      selectedStudentId = null;
+      renderAll();
+      return;
+    }
+
+    // Actualizar info
+    const infoDiv = document.getElementById('selectedStudentInfo');
+    const pts = getVisiblePoints(student);
+    const con = getConsequence(pts);
+    infoDiv.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <span><strong>${student.name}</strong> · NIE: ${student.nie}</span>
+        <span class="pts" style="background:#2a5298; color:white; padding:4px 16px; border-radius:30px;">${pts} pts</span>
+      </div>
+      <div style="margin-top:6px; font-size:0.85rem; color:#475569;">
+        ${student.code} · ${student.specialtyName}
+        <span class="consequence-tag ${con.cls}" style="margin-left:8px;">${con.text}</span>
+      </div>
+    `;
+
+    // Habilitar botones
+    document.getElementById('redeemBtn').disabled = (pts === 0);
+    document.getElementById('deleteSelectedStudentBtn').disabled = false;
+
+    // Actualizar historial
+    renderTransactionHistory(student);
+
+    // Actualizar búsqueda
+    updateSearchResult(student);
+
+    // Re-render
+    renderSections();
+    saveData();
+  }
+
+  // ============================================================
+  //  RENDER HISTORIAL
+  // ============================================================
+  function renderTransactionHistory(student) {
+    const panel = document.getElementById('transactionHistoryPanel');
+    if (!student) {
+      panel.innerHTML = '<p style="color:gray;">Selecciona un alumno para ver su historial.</p>';
+      return;
+    }
+
+    const visibleTrx = getVisibleTransactions(student);
+    const pts = visibleTrx.filter(t => t.type === 'demerit').length;
+    const con = getConsequence(pts);
+
+    let html = `<div style="margin-bottom:10px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+      <strong>${student.name}</strong>
+      <span class="pts" style="background:#2a5298; color:white; padding:2px 14px; border-radius:30px;">${pts} pts</span>
+      <span class="consequence-tag ${con.cls}">${con.text}</span>
+    </div>`;
+
+    if (visibleTrx.length === 0) {
+      html += '<p style="color:gray;">Sin registros visibles para ti.</p>';
+    } else {
+      html += `<table class="transaction-table">
+        <thead><tr><th>#</th><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Registrado por</th><th></th></tr></thead><tbody>`;
+      const sorted = [...visibleTrx].reverse();
+      sorted.forEach((trx, idx) => {
+        const isDemerit = trx.type === 'demerit';
+        const registradoPor = trx.registradoPor || 'Desconocido';
+        const canDelete = (currentRole === 'directivo' || trx.registradoPor === currentUser);
+        html += `<tr>
+          <td>${idx + 1}</td>
+          <td>${trx.date || '—'}</td>
+          <td><span class="${isDemerit ? 'badge-demerit' : 'badge-redemption'}">${isDemerit ? '➕ Demérito' : '➖ Redención'}</span></td>
+          <td>${trx.reason || trx.cause || ''}</td>
+          <td>${registradoPor}</td>
+          <td>
+            ${canDelete ? `<button class="delete-trx" data-trx-idx="${idx}" title="Eliminar">✖</button>` : ''}
+          </td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+    }
+
+    panel.innerHTML = html;
+
+    // Eliminar transacción
+    panel.querySelectorAll('.delete-trx').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const idx = parseInt(this.dataset.trxIdx);
+        const realIdx = visibleTrx.length - 1 - idx;
+        if (realIdx >= 0 && realIdx < visibleTrx.length) {
+          const trxToDelete = visibleTrx[realIdx];
+          if (currentRole !== 'directivo' && trxToDelete.registradoPor !== currentUser) {
+            showToast('Error', 'No tienes permiso para eliminar esta transacción.');
+            return;
+          }
+          const originalIndex = student.transactions.indexOf(trxToDelete);
+          if (originalIndex !== -1) {
+            student.transactions.splice(originalIndex, 1);
+            saveData();
+            selectStudent(student.id);
+            showToast('Transacción eliminada', 'Se eliminó un registro del expediente.');
+          }
+        }
+      });
+    });
+  }
+
+  // ============================================================
+  //  BÚSQUEDA
+  // ============================================================
+  function updateSearchResult(student) {
+    const box = document.getElementById('searchResultBox');
+    if (!student) {
+      box.classList.remove('show');
+      return;
+    }
+    const pts = getVisiblePoints(student);
+    const con = getConsequence(pts);
+    document.getElementById('searchName').textContent = student.name;
+    document.getElementById('searchCode').textContent = student.code;
+    document.getElementById('searchNieDisplay').textContent = student.nie;
+    document.getElementById('searchPoints').textContent = pts;
+    const conSpan = document.getElementById('searchConsequence');
+    conSpan.innerHTML = `<span class="consequence-tag ${con.cls}">${con.text}</span>`;
+    box.classList.add('show');
+  }
+
+  function performSearch(nie) {
+    if (!nie || nie.length !== 7) {
+      document.getElementById('searchResultBox').classList.remove('show');
+      return;
+    }
+    const student = allStudents.find(s => s.nie === nie);
+    if (student) {
+      selectStudent(student.id);
+    } else {
+      document.getElementById('searchResultBox').classList.remove('show');
+      showToast('No encontrado', `No hay alumno con NIE ${nie}`);
+    }
+  }
+
+  // ============================================================
+  //  AGREGAR DEMÉRITO
+  // ============================================================
+  function addDemerit() {
+    if (!selectedStudentId) {
+      showToast('Error', 'Selecciona un alumno primero.');
+      return;
+    }
+    const student = allStudents.find(s => s.id === selectedStudentId);
+    if (!student) return;
+
+    const cause = document.getElementById('demeritCause').value;
+    const date = document.getElementById('demeritDate').value || new Date().toISOString().slice(0,10);
+
+    student.transactions.push({
+      type: 'demerit',
+      cause: cause,
+      date: date,
+      reason: null,
+      registradoPor: currentUser
+    });
+
+    saveData();
+    const pts = getVisiblePoints(student);
+    const con = getConsequence(pts);
+    selectStudent(student.id);
+    showToast('⚠️ Demérito agregado', `${student.name} ahora tiene ${pts} puntos visibles para ti.`, con.text);
+  }
+
+  // ============================================================
+  //  REDENCIÓN
+  // ============================================================
+  function redeemDemerit() {
+    if (!selectedStudentId) {
+      showToast('Error', 'Selecciona un alumno primero.');
+      return;
+    }
+    const student = allStudents.find(s => s.id === selectedStudentId);
+    if (!student) return;
+
+    const visibleDemerits = student.transactions.filter(t => t.type === 'demerit' && 
+      (currentRole === 'directivo' || t.registradoPor === currentUser));
+    if (visibleDemerits.length === 0) {
+      showToast('Error', 'No hay deméritos visibles para redimir.');
+      return;
+    }
+
+    const reason = document.getElementById('redemptionReason').value.trim() || 'Redención voluntaria';
+    const date = new Date().toISOString().slice(0,10);
+
+    let removed = false;
+    for (let i = student.transactions.length - 1; i >= 0; i--) {
+      const trx = student.transactions[i];
+      if (trx.type === 'demerit' && (currentRole === 'directivo' || trx.registradoPor === currentUser)) {
+        student.transactions.splice(i, 1);
+        removed = true;
+        break;
+      }
+    }
+
+    if (!removed) {
+      showToast('Error', 'No se pudo encontrar un demérito para redimir.');
+      return;
+    }
+
+    student.transactions.push({
+      type: 'redemption',
+      cause: null,
+      date: date,
+      reason: reason,
+      registradoPor: currentUser
+    });
+
+    saveData();
+    const pts = getVisiblePoints(student);
+    const con = getConsequence(pts);
+    selectStudent(student.id);
+    document.getElementById('redemptionReason').value = '';
+    showToast('✅ Redención aplicada', `${student.name} ahora tiene ${pts} puntos visibles para ti.`, con.text);
+  }
+
+  // ============================================================
+  //  ELIMINAR ALUMNO (solo directivo)
+  // ============================================================
+  function deleteSelectedStudent() {
+    if (!selectedStudentId) return;
+    if (currentRole !== 'directivo') {
+      showToast('Error', 'Solo directivos pueden eliminar alumnos.');
+      return;
+    }
+    const student = allStudents.find(s => s.id === selectedStudentId);
+    if (!student) return;
+    if (!confirm(`¿Eliminar a ${student.name} (NIE ${student.nie}) permanentemente?`)) return;
+
+    allStudents = allStudents.filter(s => s.id !== selectedStudentId);
+    selectedStudentId = null;
+    saveData();
+    renderAll();
+    showToast('Alumno eliminado', `Se eliminó a ${student.name} del sistema.`);
+  }
+
+  // ============================================================
+  //  REGISTRAR NUEVO ALUMNO (solo directivo)
+  // ============================================================
+  function addNewStudent() {
+    if (currentRole !== 'directivo') {
+      showToast('Error', 'Solo directivos pueden registrar alumnos.');
+      return;
+    }
+    const lastName = document.getElementById('lastNameInput').value.trim();
+    const firstName = document.getElementById('firstNameInput').value.trim();
+    const code = document.getElementById('sectionCodeSelect').value;
+    const nie = document.getElementById('nieInput').value.trim();
+
+    if (!lastName || !firstName || !code || !nie) {
+      showToast('Error', 'Completa todos los campos.');
+      return;
+    }
+    if (nie.length !== 7 || !/^\d{7}$/.test(nie)) {
+      showToast('Error', 'El NIE debe tener 7 dígitos.');
+      return;
+    }
+    if (allStudents.some(s => s.nie === nie)) {
+      showToast('Error', `El NIE ${nie} ya está registrado.`);
+      return;
+    }
+
+    const specialtyCode = code.match(/^[A-Z]+/)[0];
+    const year = parseInt(code.match(/\d/)[0]);
+    const section = code.slice(-1);
+    const fullName = `${lastName}, ${firstName}`;
+
+    const isFemale = /a$|e$|i$|o$|u$/.test(firstName) && !/o$/.test(firstName);
+
+    const newStudent = {
+      id: allStudents.length > 0 ? Math.max(...allStudents.map(s => s.id)) + 1 : 1,
+      name: fullName,
+      code: code,
+      specialtyCode,
+      specialtyName: SPECIALTY_NAMES[specialtyCode] || specialtyCode,
+      year,
+      section,
+      nie,
+      gender: isFemale ? 'female' : 'male',
+      transactions: []
+    };
+
+    allStudents.push(newStudent);
+    saveData();
+    selectStudent(newStudent.id);
+    document.getElementById('lastNameInput').value = '';
+    document.getElementById('firstNameInput').value = '';
+    document.getElementById('nieInput').value = '';
+    showToast('✅ Alumno registrado', `${fullName} (${nie}) agregado exitosamente.`);
+  }
+
+  // ============================================================
+  //  REPORTES AVANZADOS
+  // ============================================================
+  function openReportModal() {
+    const modal = document.getElementById('reportModal');
+    modal.classList.add('active');
+
+    const select = document.getElementById('reportStudentSelect');
+    select.innerHTML = '<option value="">Seleccionar...</option>';
+    allStudents.sort((a, b) => a.name.localeCompare(b.name)).forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.name} (${s.nie})`;
+      select.appendChild(opt);
+    });
+
+    document.getElementById('reportType').dispatchEvent(new Event('change'));
+    document.getElementById('reportDateFrom').value = '';
+    document.getElementById('reportDateTo').value = '';
+    document.getElementById('reportContent').innerHTML = '<p style="color:gray; text-align:center;">Selecciona el tipo de reporte, completa los datos y haz clic en "Generar".</p>';
+    document.getElementById('printReportBtn').style.display = 'none';
+  }
+
+  function closeReportModal() {
+    document.getElementById('reportModal').classList.remove('active');
+  }
+
+  function generateReport() {
+    const type = document.getElementById('reportType').value;
+    const from = document.getElementById('reportDateFrom').value;
+    const to = document.getElementById('reportDateTo').value;
+    const content = document.getElementById('reportContent');
+
+    let filtered = [];
+    let title = '';
+    let subtitle = '';
+
+    if (type === 'student') {
+      const id = parseInt(document.getElementById('reportStudentSelect').value);
+      if (!id) { showToast('Error', 'Selecciona un alumno.'); return; }
+      const student = allStudents.find(s => s.id === id);
+      if (!student) { showToast('Error', 'Alumno no encontrado.'); return; }
+      filtered = [student];
+      title = `Reporte individual: ${student.name}`;
+      subtitle = `NIE: ${student.nie} · ${student.code} · ${student.specialtyName}`;
+    } else if (type === 'gender') {
+      const gender = document.getElementById('reportGenderSelect').value;
+      filtered = allStudents.filter(s => s.gender === gender && getVisiblePoints(s) > 0);
+      title = `Reporte por género: ${gender === 'male' ? 'Hombres' : 'Mujeres'}`;
+      subtitle = `${filtered.length} alumnos con deméritos.`;
+    } else if (type === 'cause') {
+      const cause = document.getElementById('reportCauseSelect').value;
+      filtered = allStudents.filter(s => 
+        s.transactions.some(t => t.type === 'demerit' && t.cause === cause && 
+          (currentRole === 'directivo' || t.registradoPor === currentUser))
+      );
+      title = `Reporte por tipo de demérito: "${cause}"`;
+      subtitle = `${filtered.length} alumnos con este tipo de infracción.`;
+    }
+
+    if (from || to) {
+      filtered = filtered.map(s => {
+        const trx = s.transactions.filter(t => {
+          if (!t.date) return true;
+          if (from && t.date < from) return false;
+          if (to && t.date > to) return false;
+          return true;
+        });
+        return { ...s, transactions: trx };
+      }).filter(s => s.transactions.length > 0);
+    }
+
+    if (filtered.length === 0) {
+      content.innerHTML = '<p style="color:gray; text-align:center;">No hay registros que coincidan con los filtros.</p>';
+      document.getElementById('printReportBtn').style.display = 'none';
+      return;
+    }
+
+    let html = `<div class="report-header">
+      <h3>${title}</h3>
+      <p>${subtitle} · ${from ? 'Desde: ' + from : ''} ${to ? 'Hasta: ' + to : ''}</p>
+    </div>
+    <table>
+      <thead><tr><th>Alumno</th><th>NIE</th><th>Código</th><th>Deméritos</th><th>Consecuencia</th></tr></thead>
+      <tbody>`;
+
+    filtered.forEach(s => {
+      const pts = getVisiblePoints(s);
+      const con = getConsequence(pts);
+      html += `<tr>
+        <td>${s.name}</td>
+        <td>${s.nie}</td>
+        <td>${s.code}</td>
+        <td>${pts}</td>
+        <td><span class="consequence-tag ${con.cls}">${con.text}</span></td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    content.innerHTML = html;
+    document.getElementById('printReportBtn').style.display = 'flex';
+  }
+
+  function printReport() {
+    window.print();
+  }
+
+  // ============================================================
+  //  FILTROS
+  // ============================================================
+  function setFilter(type, code = null) {
+    filterType = type;
+    filterCode = code;
+    if (selectedStudentId) {
+      const filtered = getFilteredStudents();
+      if (!filtered.some(s => s.id === selectedStudentId)) {
+        selectedStudentId = null;
+      }
+    }
+    renderAll();
+  }
+
+  // ============================================================
+  //  RENDER TODO
+  // ============================================================
+  function renderAll() {
+    renderSections();
+    if (selectedStudentId) {
+      const s = allStudents.find(st => st.id === selectedStudentId);
+      if (s) {
+        selectStudent(s.id);
+        return;
+      }
+    }
+    // Reset
+    selectedStudentId = null;
+    document.getElementById('selectedStudentInfo').innerHTML = '<span style="font-weight:bold;">👤 Ningún alumno seleccionado</span>';
+    document.getElementById('transactionHistoryPanel').innerHTML = '<p style="color:gray;">Selecciona un alumno para ver su historial detallado.</p>';
+    document.getElementById('redeemBtn').disabled = true;
+    document.getElementById('deleteSelectedStudentBtn').disabled = true;
+    document.getElementById('searchResultBox').classList.remove('show');
+    renderSections();
+  }
+
+  // ============================================================
+  //  LOGIN
+  // ============================================================
+  function handleLogin() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPassword').value.trim();
+
+    if (user === '') {
+      document.getElementById('loginError').textContent = '❌ Debes escribir tu nombre y apellido.';
+      document.getElementById('loginError').style.display = 'block';
+      setTimeout(() => document.getElementById('loginError').style.display = 'none', 3000);
+      return;
+    }
+
+    if (pass === 'maestros2026inti') {
+      currentUser = user;
+      currentRole = 'maestro';
+      enterApp(user, 'Maestro');
+    } else if (pass === 'directivos2026inti') {
+      currentUser = user;
+      currentRole = 'directivo';
+      enterApp(user, 'Directivo');
+    } else {
+      document.getElementById('loginError').textContent = '❌ Usuario o contraseña incorrectos';
+      document.getElementById('loginError').style.display = 'block';
+      setTimeout(() => document.getElementById('loginError').style.display = 'none', 3000);
+    }
+  }
+
+  function enterApp(name, role) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    document.getElementById('displayName').textContent = name;
+    document.getElementById('displayRole').textContent = role;
+
+    const teacherEls = document.querySelectorAll('.hidden-for-teacher');
+    if (role === 'directivo') {
+      teacherEls.forEach(el => el.style.display = 'block');
+    } else {
+      teacherEls.forEach(el => el.style.display = 'none');
+    }
+
+    if (!loadData()) {
+      allStudents = generateAllStudents();
+      saveData();
+    }
+
+    const sel = document.getElementById('sectionCodeSelect');
+    sel.innerHTML = '';
+    SECTION_CODES.forEach(code => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = code;
+      sel.appendChild(opt);
+    });
+
+    if (allStudents.length >= 3) {
+      document.getElementById('exampleNie1').textContent = allStudents[0].nie;
+      document.getElementById('exampleNie2').textContent = allStudents[1].nie;
+      document.getElementById('exampleNie3').textContent = allStudents[2].nie;
+    }
+
+    const grid = document.getElementById('codeGrid');
+    grid.innerHTML = '';
+    SECTION_CODES.forEach(code => {
+      const btn = document.createElement('button');
+      btn.textContent = code;
+      btn.dataset.code = code;
+      btn.addEventListener('click', function() {
+        setFilter('codigo', code);
+        document.getElementById('codeModal').classList.remove('active');
+      });
+      grid.appendChild(btn);
+    });
+
+    renderAll();
+    showToast('Bienvenido', `Has iniciado sesión como ${role}.`);
+  }
+
+  function handleLogout() {
+    currentUser = null;
+    currentRole = null;
+    selectedStudentId = null;
+    document.getElementById('appScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'block';
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginError').style.display = 'none';
+  }
+
+  // ============================================================
+  //  EVENT LISTENERS
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', function() {
+
+    document.getElementById('loginBtn').addEventListener('click', handleLogin);
+    document.getElementById('loginPassword').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+    document.getElementById('loginUser').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const input = document.getElementById('loginPassword');
+      if (input.type === 'password') {
+        input.type = 'text';
+        this.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        this.textContent = '👁️';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+    document.getElementById('searchBtn').addEventListener('click', function() {
+      const nie = document.getElementById('searchNie').value.trim();
+      performSearch(nie);
+    });
+    document.getElementById('searchNie').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        const nie = this.value.trim();
+        performSearch(nie);
+      }
+    });
+
+    document.getElementById('addDemeritBtn').addEventListener('click', addDemerit);
+    document.getElementById('redeemBtn').addEventListener('click', redeemDemerit);
+    document.getElementById('deleteSelectedStudentBtn').addEventListener('click', deleteSelectedStudent);
+    document.getElementById('addStudentBtn').addEventListener('click', addNewStudent);
+
+    document.getElementById('filterAllBtn').addEventListener('click', function() { setFilter('todos'); });
+    document.getElementById('filterMaleBtn').addEventListener('click', function() { setFilter('hombres'); });
+    document.getElementById('filterFemaleBtn').addEventListener('click', function() { setFilter('mujeres'); });
+    document.getElementById('filterCodeBtn').addEventListener('click', function() {
+      document.getElementById('codeModal').classList.add('active');
+    });
+    document.getElementById('closeCodeModal').addEventListener('click', function() {
+      document.getElementById('codeModal').classList.remove('active');
+    });
+    document.getElementById('codeModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('active');
+    });
+    document.getElementById('clearCodeFilter').addEventListener('click', function() {
+      setFilter('todos');
+      document.getElementById('codeModal').classList.remove('active');
+    });
+
+    document.getElementById('reportBtn').addEventListener('click', openReportModal);
+    document.getElementById('closeModal').addEventListener('click', closeReportModal);
+    document.getElementById('reportModal').addEventListener('click', function(e) {
+      if (e.target === this) closeReportModal();
+    });
+
+    document.getElementById('reportType').addEventListener('change', function() {
+      const val = this.value;
+      document.getElementById('reportStudentGroup').style.display = val === 'student' ? 'block' : 'none';
+      document.getElementById('reportGenderGroup').style.display = val === 'gender' ? 'block' : 'none';
+      document.getElementById('reportCauseGroup').style.display = val === 'cause' ? 'block' : 'none';
+    });
+
+    document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+    document.getElementById('printReportBtn').addEventListener('click', printReport);
+
+    document.getElementById('demeritDate').value = new Date().toISOString().slice(0,10);
+  });
+
+</script>
+</body>
+</html>
